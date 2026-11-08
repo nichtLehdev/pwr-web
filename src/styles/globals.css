@@ -1189,6 +1189,14 @@ input[type="datetime-local"]::-webkit-date-and-time-value {
   margin-left: -6px;
 }
 
+/* Lautstärkeregler: Spielwelt-Orange statt Systemblau. */
+.spiel-volume {
+  accent-color: var(--color-primary-ink);
+}
+.dark .spiel-volume {
+  accent-color: var(--color-primary);
+}
+
 /* Cap-Captcha im Programmheft-Stil: eckig, Tintenrand, Orange als Akzent. */
 cap-widget.cap-captcha {
   --cap-font: inherit;
