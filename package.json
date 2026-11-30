@@ -97,7 +97,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/turndown": "^5.0.6",
-    "baseline-browser-mapping": "^2.11.28",
+    "baseline-browser-mapping": "^2.11.40",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.0.1",
     "jest": "^30.4.2",
