@@ -81,7 +81,7 @@
     "superjson": "^2.2.6",
     "tsx": "^4.23.12",
     "turndown": "^7.2.2",
-    "vexflow": "^5.0.0",
+    "vexflow": "^5.11.0",
     "zod": "^4.6.6"
   },
   "devDependencies": {
