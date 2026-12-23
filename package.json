@@ -31,7 +31,7 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
-    "@better-auth/oauth-provider": "1.7.14",
+    "@better-auth/oauth-provider": "1.7.16",
     "@modelcontextprotocol/sdk": "1.32.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
@@ -53,7 +53,7 @@
     "@tiptap/react": "^3.34.0",
     "@tiptap/starter-kit": "^3.34.0",
     "@trpc/client": "^11.31.6",
-    "@trpc/react-query": "^11.28.5",
+    "@trpc/react-query": "^11.31.6",
     "@trpc/server": "^11.31.6",
     "better-auth": "^1.7.16",
     "cap-widget": "0.1.64",
