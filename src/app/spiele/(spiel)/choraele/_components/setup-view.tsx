@@ -4,6 +4,7 @@ import { useId, type ReactNode } from "react";
 import { BookOpen } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
 import { cn } from "@/lib/utils";
+import { SoundToggle } from "../../../_components/game-kit";
 import { GAME_FOCUS_RING } from "../../../_lib/focus-ring";
 import { EXTRA_COUNT, HYMNAL_COUNT } from "../_lib/catalogue";
 import { recordKey, type Records } from "../_lib/records";
@@ -64,7 +65,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
     <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
       <h3
         id={id}
-        className="border-rule dark:border-night-rule text-dark dark:text-night-muted border-b pb-1 text-sm font-bold"
+        className="spiel-section-label text-ink dark:text-night-text font-bold"
       >
         {title}
       </h3>
@@ -79,7 +80,10 @@ export function SetupView({ settings, records, onChange, onStart }: Props) {
   const record = records[recordKey(settings)];
   return (
     <>
-      <div className="text-center">
+      <div className="relative text-center">
+        <div className="absolute top-0 right-0">
+          <SoundToggle />
+        </div>
         <BookOpen
           className="text-primary-ink dark:text-primary mx-auto h-10 w-10 stroke-[1.35] md:h-14 md:w-14"
           aria-hidden
@@ -148,7 +152,12 @@ export function SetupView({ settings, records, onChange, onStart }: Props) {
         </p>
       )}
 
-      <Button type="button" size="lg" className="w-full" onClick={onStart}>
+      <Button
+        type="button"
+        size="lg"
+        className="spiel-action w-full"
+        onClick={onStart}
+      >
         Los geht&apos;s!
       </Button>
     </>

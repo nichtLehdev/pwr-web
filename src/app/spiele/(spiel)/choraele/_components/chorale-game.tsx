@@ -13,8 +13,8 @@ import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import { cn } from "@/lib/utils";
 import { GameBarSlot, GameDock } from "../../../_components/game-shell-context";
-import { GameStepIndicator } from "../../../_components/game-step-indicator";
-import { GAME_FOCUS_RING } from "../../../_lib/focus-ring";
+import { useGameSounds } from "../../../_components/game-kit";
+import { spawnBurst } from "../../../_components/note-burst";
 import { loadGameState, saveGameSettings } from "../../../_lib/stats/storage";
 import { useGameStats } from "../../../_lib/stats/use-game-stats";
 import {
@@ -46,6 +46,8 @@ import {
   type Progress,
 } from "../_lib/round";
 import type { Chorale, GameSettings } from "../_lib/types";
+import { AnswerGrid } from "./answer-grid";
+import { CountUp } from "./count-up";
 import { MelodyStaffLoader } from "./melody-staff-loader";
 import { ResultView, type PlayedSong } from "./result-view";
 import { SetupView } from "./setup-view";
@@ -57,6 +59,8 @@ type Question = {
   song: Chorale;
   options: Chorale[];
   numberOptions: number[];
+  /** Stufe der Auswahl, mit der gefragt wurde. */
+  step: number;
   shownBars: number;
   wrongAttempts: number;
   /** `guess` raten, `bonus` Nummer oder Name dazu, `solved` Auflösung. */
@@ -67,21 +71,26 @@ type Question = {
   points: number;
   bonus: "won" | "missed" | null;
   message: string | null;
+  /** Hinweis, wenn gerade mehr Antworten dazugekommen sind. */
+  levelUp: boolean;
 };
 
-const STEPS = ["Setup", "Spielen", "Auswertung"] as const;
+/** So lange bleibt die Auswahl nach dem Tippen stehen, damit man sieht, was stimmte. */
+const VERDICT_MS = 700;
 
 function newQuestion(
   song: Chorale,
   pool: Chorale[],
   settings: GameSettings,
   step: number,
+  levelUp = false,
 ): Question {
   const choosing = settings.mode === "auswahl";
   return {
     song,
     options: choosing ? pickOptions(song, pool, step, Math.random) : [],
     numberOptions: choosing ? pickNumberOptions(song, pool, Math.random) : [],
+    step,
     shownBars: OPENING_BARS,
     wrongAttempts: 0,
     stage: "guess",
@@ -90,6 +99,7 @@ function newQuestion(
     points: 0,
     bonus: null,
     message: null,
+    levelUp,
   };
 }
 
@@ -106,12 +116,50 @@ export function ChoraleGame() {
   const [text, setText] = useState("");
   const startedAt = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputRowRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const player = useMelodyPlayer();
+  const sounds = useGameSounds();
+  const playAreaRef = useRef<HTMLDivElement>(null);
+  const [pickedId, setPickedId] = useState<string | null>(null);
+  const verdictTimer = useRef<number | null>(null);
+
+  const clearVerdict = useCallback(() => {
+    if (verdictTimer.current !== null)
+      window.clearTimeout(verdictTimer.current);
+    verdictTimer.current = null;
+    setPickedId(null);
+  }, []);
+  useEffect(
+    () => () => {
+      if (verdictTimer.current !== null)
+        window.clearTimeout(verdictTimer.current);
+    },
+    [],
+  );
 
   const typing = settings.mode === "eintippen";
   const pool = useMemo(() => songPool(settings.extras), [settings.extras]);
   const score = played.reduce((sum, entry) => sum + entry.points, 0);
+  /** Richtige Antworten am Stück bis jetzt. */
+  const streak = played.reduce(
+    (count, entry) => (entry.correct ? count + 1 : 0),
+    0,
+  );
+
+  // Dieselben Takte behalten dieselbe Identität, sonst zeichnet jeder Tastendruck neu.
+  const shownSong = question?.song;
+  const shownBars = question?.shownBars ?? 0;
+  const songSolved = question?.stage === "solved";
+  const bars = useMemo(
+    () =>
+      !shownSong
+        ? []
+        : songSolved
+          ? shownSong.bars
+          : openingBars(shownSong, shownBars),
+    [shownSong, shownBars, songSolved],
+  );
 
   // Gespeichertes erst nach dem Mount lesen (SSR-sicher).
   useEffect(() => {
@@ -155,7 +203,46 @@ export function ChoraleGame() {
 
   const goToSetup = () => {
     player.stop();
+    clearVerdict();
     setPhase("setup");
+  };
+
+  /** Notenwolke und Klang zu einer Antwort. */
+  const react = (right: boolean, element: HTMLElement | null) => {
+    if (!right) {
+      sounds.wrong();
+      // Klasse kurz abnehmen, damit das Feld bei jedem Fehlversuch neu schüttelt.
+      const row = inputRowRef.current;
+      row?.classList.remove("spiel-shake");
+      void row?.offsetWidth;
+      row?.classList.add("spiel-shake");
+      return;
+    }
+    sounds.correct(streak + 1);
+    const area = playAreaRef.current;
+    if (!area || !element) return;
+    const to = area.getBoundingClientRect();
+    const from = element.getBoundingClientRect();
+    spawnBurst(
+      area,
+      from.left - to.left + from.width / 2,
+      from.top - to.top + from.height / 2,
+      6,
+    );
+  };
+
+  /** Antwort kurz stehen lassen, dann geht es weiter. */
+  const pick = (
+    choice: { id: string; correct: boolean },
+    button: HTMLElement,
+    then: () => void,
+  ) => {
+    react(choice.correct, button);
+    setPickedId(choice.id);
+    verdictTimer.current = window.setTimeout(() => {
+      clearVerdict();
+      then();
+    }, VERDICT_MS);
   };
 
   /** Lied abschließen: Auflösung zeigen und Punkte verbuchen. */
@@ -206,7 +293,9 @@ export function ChoraleGame() {
 
     if (question.stage === "bonus") {
       if (question.bonusFor === "number") {
-        answerBonus(matchesNumber(text, question.song));
+        const right = matchesNumber(text, question.song);
+        react(right, inputRef.current);
+        answerBonus(right);
         return;
       }
       const result = matchTitle(text, question.song, pool);
@@ -217,6 +306,7 @@ export function ChoraleGame() {
         });
         return;
       }
+      react(result.kind === "right", inputRef.current);
       answerBonus(result.kind === "right");
       return;
     }
@@ -229,6 +319,7 @@ export function ChoraleGame() {
       });
       return;
     }
+    react(result.kind === "right", inputRef.current);
     if (result.kind === "right") {
       // Bei gleichem Anfang zählt das Lied, das genannt wurde.
       answeredRight(
@@ -295,17 +386,22 @@ export function ChoraleGame() {
       return;
     }
     setQuestion(
-      newQuestion(queue[played.length]!, pool, settings, progress.step),
+      newQuestion(
+        queue[played.length]!,
+        pool,
+        settings,
+        progress.step,
+        question !== null && progress.step > question.step,
+      ),
     );
   };
 
-  const current = phase === "setup" ? 0 : phase === "play" ? 1 : 2;
-  const frame = "mx-auto flex w-full max-w-5xl flex-col gap-4 md:gap-5";
+  const frame =
+    "relative mx-auto flex w-full max-w-5xl flex-col gap-4 md:gap-5";
 
   if (phase === "setup") {
     return (
       <div className={frame}>
-        <GameStepIndicator steps={STEPS} current={current} />
         <SetupView
           settings={settings}
           records={records}
@@ -319,11 +415,11 @@ export function ChoraleGame() {
   if (phase === "result") {
     return (
       <div className={frame}>
-        <GameStepIndicator steps={STEPS} current={current} />
         <ResultView
           score={score}
           played={played}
           newRecord={newRecord}
+          allDone={!typing && played.length >= queue.length}
           record={records[recordKey(settings)] ?? score}
           onRetry={start}
           onSetup={goToSetup}
@@ -335,13 +431,11 @@ export function ChoraleGame() {
   if (!question) return null;
   const { song } = question;
   const solved = question.stage === "solved";
-  const bars = solved ? song.bars : openingBars(song, question.shownBars);
+  const points = pointsFor(question.shownBars, question.wrongAttempts);
   const position = solved ? played.length : played.length + 1;
 
   return (
-    <div className={frame}>
-      <GameStepIndicator steps={STEPS} current={current} />
-
+    <div className={frame} ref={playAreaRef}>
       <GameBarSlot>
         <div className="text-ink dark:text-night-text flex items-center gap-2 text-xs font-bold tabular-nums sm:gap-3 sm:text-sm">
           {typing ? (
@@ -360,7 +454,13 @@ export function ChoraleGame() {
                   key={i}
                   className={cn(
                     "h-4 w-4",
-                    i < progress.lives ? "fill-current" : "opacity-40",
+                    i < progress.lives
+                      ? "fill-red-600 text-red-600"
+                      : "opacity-40",
+                    solved &&
+                      !question.correct &&
+                      i === progress.lives &&
+                      "choral-herz-weg fill-red-600 text-red-600",
                   )}
                   aria-hidden
                 />
@@ -368,7 +468,7 @@ export function ChoraleGame() {
             </span>
           )}
           <span>
-            {score}
+            <CountUp value={score} />
             <span className="sr-only sm:not-sr-only"> Punkte</span>
           </span>
         </div>
@@ -377,7 +477,7 @@ export function ChoraleGame() {
       {/* Ergebnis und Bonusfrage stehen über den Noten: Das ganze Lied kann lang sein. */}
       <div role="status" aria-live="polite" className="empty:hidden">
         {question.stage === "bonus" && (
-          <p className="text-ink dark:text-night-text text-base font-bold md:text-lg">
+          <p className="choral-auftritt text-ink dark:text-night-text text-base font-bold md:text-lg">
             Richtig! +{question.points} Punkte.{" "}
             {question.bonusFor === "number"
               ? `Und welche EG-Nummer hat „${song.title}“?`
@@ -385,7 +485,7 @@ export function ChoraleGame() {
           </p>
         )}
         {solved && (
-          <>
+          <div className="choral-auftritt">
             <p className="text-dark dark:text-night-muted text-sm font-bold md:text-base">
               {question.correct
                 ? `Richtig! +${question.points} Punkte${question.bonus === "won" ? " mit Bonus" : question.bonus === "missed" ? ", leider ohne Bonus" : ""}`
@@ -400,11 +500,13 @@ export function ChoraleGame() {
               {song.sameMelody &&
                 `. Auch zu ${song.sameMelody.map((entry) => `EG ${entry.eg}`).join(", ")}`}
             </p>
-          </>
+          </div>
         )}
       </div>
 
       <MelodyStaffLoader
+        songId={song.id}
+        activeNote={player.activeNote}
         bars={bars}
         musicKey={song.key}
         time={song.time}
@@ -415,13 +517,27 @@ export function ChoraleGame() {
       {question.stage === "guess" && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-ink dark:text-night-text text-sm font-bold">
-            Jetzt {pointsFor(question.shownBars, question.wrongAttempts)} Punkte
+            Jetzt{" "}
+            <span
+              key={points}
+              className="spiel-stamp inline-block tabular-nums"
+            >
+              {points}
+            </span>{" "}
+            Punkte
+            {question.levelUp && (
+              <span className="spiel-tag spiel-stamp on-orange bg-primary text-ink ml-2 inline-block px-2 py-0.5">
+                Jetzt {question.options.length} Antworten
+              </span>
+            )}
           </p>
           <Button
             type="button"
             variant="outline"
             className="min-h-11"
-            disabled={!hasMoreBars(song, question.shownBars)}
+            disabled={
+              pickedId !== null || !hasMoreBars(song, question.shownBars)
+            }
             onClick={() => {
               setQuestion({ ...question, shownBars: question.shownBars + 1 });
               inputRef.current?.focus();
@@ -433,55 +549,47 @@ export function ChoraleGame() {
       )}
 
       {!typing && question.stage === "guess" && (
-        <div
-          role="group"
-          aria-label="Welcher Choral ist das?"
-          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-        >
-          {question.options.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() =>
-                option.id === song.id
-                  ? answeredRight(question, "number")
-                  : solve(question, { correct: false, points: 0 })
-              }
-              className={cn(
-                "border-rule text-ink hover:bg-rule/25 dark:border-night-rule dark:text-night-text dark:hover:bg-night-raised min-h-11 border px-3 py-2.5 text-left text-sm font-bold transition-colors md:text-base",
-                GAME_FOCUS_RING,
-              )}
-            >
-              {option.title}
-            </button>
-          ))}
-        </div>
+        <AnswerGrid
+          key={`lied-${song.id}`}
+          label="Welcher Choral ist das?"
+          pickedId={pickedId}
+          choices={question.options.map((option) => ({
+            id: option.id,
+            label: option.title,
+            correct: option.id === song.id,
+          }))}
+          onPick={(choice, button) =>
+            pick(choice, button, () =>
+              choice.correct
+                ? answeredRight(question, "number")
+                : solve(question, { correct: false, points: 0 }),
+            )
+          }
+        />
       )}
 
       {!typing && question.stage === "bonus" && (
-        <div
-          role="group"
-          aria-label="EG-Nummer"
-          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-        >
-          {question.numberOptions.map((number) => (
-            <button
-              key={number}
-              type="button"
-              onClick={() => answerBonus(number === song.eg)}
-              className={cn(
-                "border-rule text-ink hover:bg-rule/25 dark:border-night-rule dark:text-night-text dark:hover:bg-night-raised min-h-12 border px-3 py-2.5 text-lg font-bold tabular-nums transition-colors",
-                GAME_FOCUS_RING,
-              )}
-            >
-              EG {number}
-            </button>
-          ))}
-        </div>
+        <AnswerGrid
+          key={`nummer-${song.id}`}
+          big
+          label="EG-Nummer"
+          pickedId={pickedId}
+          choices={question.numberOptions.map((number) => ({
+            id: String(number),
+            label: `EG ${number}`,
+            correct: number === song.eg,
+          }))}
+          onPick={(choice, button) =>
+            pick(choice, button, () => answerBonus(choice.correct))
+          }
+        />
       )}
 
       {typing && !solved && (
-        <form onSubmit={submitText} className="flex flex-col gap-2">
+        <form
+          onSubmit={submitText}
+          className="choral-auftritt flex flex-col gap-2"
+        >
           <label
             htmlFor="choral-antwort"
             className="text-ink dark:text-night-text text-sm font-bold"
@@ -492,7 +600,7 @@ export function ChoraleGame() {
                 ? "EG-Nummer"
                 : "Name des Chorals"}
           </label>
-          <div className="flex gap-2">
+          <div className="flex gap-2" ref={inputRowRef}>
             <Input
               id="choral-antwort"
               ref={inputRef}
@@ -506,7 +614,12 @@ export function ChoraleGame() {
               aria-describedby="choral-hinweis"
               className="min-h-12 flex-1 text-base md:text-lg"
             />
-            <Button type="submit" size="lg" disabled={text.trim() === ""}>
+            <Button
+              type="submit"
+              size="lg"
+              className="spiel-action"
+              disabled={text.trim() === ""}
+            >
               Prüfen
             </Button>
           </div>
@@ -544,7 +657,13 @@ export function ChoraleGame() {
               )}
               {player.playing ? "Stopp" : "Anhören"}
             </Button>
-            <Button ref={nextRef} type="button" size="lg" onClick={next}>
+            <Button
+              ref={nextRef}
+              type="button"
+              size="lg"
+              className="spiel-action"
+              onClick={next}
+            >
               {lastSong ? "Zum Ergebnis" : "Weiter"}
             </Button>
           </div>
@@ -560,8 +679,9 @@ export function ChoraleGame() {
             </Button>
             <Button
               type="button"
-              variant="secondary"
+              variant="outline"
               size="lg"
+              disabled={pickedId !== null}
               onClick={() =>
                 question.stage === "bonus"
                   ? answerBonus(false)
