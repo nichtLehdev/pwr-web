@@ -1,0 +1,75 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { keyToFrequencyHz } from "../../rhythmus/_lib/note-pitch";
+import type { Tone } from "../_lib/playback";
+
+/** Spielt eine Melodie mit weichem, blechähnlichem Klang ohne Klangdateien. */
+export function useMelodyPlayer() {
+  const contextRef = useRef<AudioContext | null>(null);
+  const outputRef = useRef<GainNode | null>(null);
+  const timerRef = useRef<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+
+  const stop = useCallback(() => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = null;
+    // Den Ausgang trennen bringt alle geplanten Töne zugleich zum Schweigen.
+    outputRef.current?.disconnect();
+    outputRef.current = null;
+    setPlaying(false);
+  }, []);
+
+  const play = useCallback(
+    async (tones: Tone[], octaveDown = false) => {
+      stop();
+      if (typeof window.AudioContext === "undefined") return;
+      const ctx = (contextRef.current ??= new AudioContext());
+      if (ctx.state === "suspended") await ctx.resume();
+
+      const output = ctx.createGain();
+      output.gain.value = 0.16;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = octaveDown ? 1100 : 1700;
+      output.connect(filter);
+      filter.connect(ctx.destination);
+      outputRef.current = output;
+
+      const begin = ctx.currentTime + 0.08;
+      for (const tone of tones) {
+        const osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.value = keyToFrequencyHz(tone.key) / (octaveDown ? 2 : 1);
+        const envelope = ctx.createGain();
+        const start = begin + tone.start;
+        const end = start + tone.duration * 0.94;
+        envelope.gain.setValueAtTime(0, start);
+        envelope.gain.linearRampToValueAtTime(1, start + 0.03);
+        envelope.gain.setValueAtTime(0.85, Math.max(start + 0.03, end - 0.06));
+        envelope.gain.linearRampToValueAtTime(0, end);
+        osc.connect(envelope);
+        envelope.connect(output);
+        osc.start(start);
+        osc.stop(end + 0.02);
+      }
+
+      setPlaying(true);
+      const last = tones.at(-1);
+      const seconds = last ? last.start + last.duration + 0.2 : 0;
+      timerRef.current = window.setTimeout(stop, seconds * 1000);
+    },
+    [stop],
+  );
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      void contextRef.current?.close();
+      contextRef.current = null;
+    },
+    [],
+  );
+
+  return { playing, play, stop };
+}

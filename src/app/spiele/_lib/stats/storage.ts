@@ -93,6 +93,14 @@ export function saveGameState(gameId: GameId, state: GameLocalState): void {
   writeJson(gameKey(gameId), state);
 }
 
+/** Spielspezifische Einstellungen ersetzen; Bestwerte und Verlauf bleiben. */
+export function saveGameSettings(
+  gameId: GameId,
+  settings: Record<string, unknown>,
+): void {
+  saveGameState(gameId, { ...loadGameState(gameId), settings });
+}
+
 function newClientId(): string {
   try {
     return crypto.randomUUID();
