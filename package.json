@@ -55,7 +55,7 @@
     "@trpc/client": "^11.31.6",
     "@trpc/react-query": "^11.31.6",
     "@trpc/server": "^11.31.6",
-    "better-auth": "^1.7.16",
+    "better-auth": "^1.7.31",
     "cap-widget": "0.1.64",
     "capjs-core": "0.1.20",
     "dotenv": "^17.4.2",
