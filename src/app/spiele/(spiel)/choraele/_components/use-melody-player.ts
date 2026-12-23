@@ -1,19 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { keyToFrequencyHz } from "../../rhythmus/_lib/note-pitch";
-import type { Tone } from "../_lib/playback";
+import { frequency, type Tone } from "../_lib/playback";
 
 /** Spielt eine Melodie mit weichem, blechähnlichem Klang ohne Klangdateien. */
 export function useMelodyPlayer() {
   const contextRef = useRef<AudioContext | null>(null);
   const outputRef = useRef<GainNode | null>(null);
   const timerRef = useRef<number | null>(null);
+  const frameRef = useRef(0);
   const [playing, setPlaying] = useState(false);
+  /** Stelle der gerade klingenden Note. */
+  const [activeNote, setActiveNote] = useState<number | null>(null);
 
   const stop = useCallback(() => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = null;
+    cancelAnimationFrame(frameRef.current);
+    setActiveNote(null);
     // Den Ausgang trennen bringt alle geplanten Töne zugleich zum Schweigen.
     outputRef.current?.disconnect();
     outputRef.current = null;
@@ -40,7 +44,7 @@ export function useMelodyPlayer() {
       for (const tone of tones) {
         const osc = ctx.createOscillator();
         osc.type = "sawtooth";
-        osc.frequency.value = keyToFrequencyHz(tone.key) / (octaveDown ? 2 : 1);
+        osc.frequency.value = frequency(tone.key) / (octaveDown ? 2 : 1);
         const envelope = ctx.createGain();
         const start = begin + tone.start;
         const end = start + tone.duration * 0.94;
@@ -55,6 +59,13 @@ export function useMelodyPlayer() {
       }
 
       setPlaying(true);
+      const follow = () => {
+        const now = ctx.currentTime - begin;
+        const sounding = tones.filter((tone) => tone.start <= now).at(-1);
+        setActiveNote(sounding?.note ?? null);
+        frameRef.current = requestAnimationFrame(follow);
+      };
+      frameRef.current = requestAnimationFrame(follow);
       const last = tones.at(-1);
       const seconds = last ? last.start + last.duration + 0.2 : 0;
       timerRef.current = window.setTimeout(stop, seconds * 1000);
@@ -65,11 +76,12 @@ export function useMelodyPlayer() {
   useEffect(
     () => () => {
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      cancelAnimationFrame(frameRef.current);
       void contextRef.current?.close();
       contextRef.current = null;
     },
     [],
   );
 
-  return { playing, play, stop };
+  return { playing, activeNote, play, stop };
 }

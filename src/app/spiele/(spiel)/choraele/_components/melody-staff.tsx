@@ -23,16 +23,23 @@ import { ensureVexFlowFonts } from "../../../_lib/vexflow-compact";
 import type { Clef, MelodyBar, MelodyNote } from "../_lib/types";
 
 export type MelodyStaffProps = {
+  /** Neues Lied: alle Noten treten auf; sonst nur die neuen Takte. */
+  songId: string;
   bars: MelodyBar[];
   musicKey: string;
   time: string;
   clef: Clef;
   /** Ganzes Lied: Schlussstrich am Ende, etwas kleinere Noten. */
   complete?: boolean;
+  /** Stelle der Note, die gerade klingt. */
+  activeNote?: number | null;
 };
 
 const ROW_HEIGHT = 104;
 const MARGIN = 4;
+/** Abstand zwischen zwei auftretenden Noten; ein ganzes Lied braucht höchstens `ENTRANCE_MS`. */
+const NOTE_STEP_MS = 70;
+const ENTRANCE_MS = 1300;
 
 const NOTE_NAMES: Record<string, string> = {
   c: "C",
@@ -121,13 +128,23 @@ function staveNote(note: MelodyNote, clef: Clef): StaveNote {
 }
 
 export function MelodyStaff({
+  songId,
   bars,
   musicKey,
   time,
   clef,
   complete = false,
+  activeNote = null,
 }: MelodyStaffProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const noteElements = useRef<(SVGElement | undefined)[]>([]);
+  const entrance = useRef<{
+    songId: string;
+    bars: MelodyBar[];
+    /** Ab diesem Takt treten Noten auf. */
+    from: number;
+    until: number;
+  } | null>(null);
   const { resolvedTheme } = useTheme();
   const dark = resolvedTheme === "dark";
 
@@ -135,6 +152,27 @@ export function MelodyStaff({
     await ensureVexFlowFonts();
     const el = containerRef.current;
     if (!el) return;
+
+    const previous = entrance.current;
+    if (previous?.bars !== bars) {
+      const known = previous?.songId === songId ? previous.bars.length : 0;
+      entrance.current = {
+        songId,
+        bars,
+        from: known < bars.length ? known : Infinity,
+        until: performance.now() + ENTRANCE_MS,
+      };
+    }
+    // Neu zeichnen wegen Breite oder Farbe soll den Auftritt nicht wiederholen.
+    const { from, until } = entrance.current!;
+    const animateFrom = performance.now() < until ? from : Infinity;
+    const newNotes = bars
+      .slice(from)
+      .reduce((sum, bar) => sum + bar.notes.length, 0);
+    const step = Math.min(NOTE_STEP_MS, ENTRANCE_MS / Math.max(1, newNotes));
+    let entered = 0;
+    let barNumber = 0;
+    noteElements.current = [];
 
     const boxWidth = Math.max(240, el.clientWidth);
     const wide = boxWidth >= 640;
@@ -178,6 +216,8 @@ export function MelodyStaff({
         const firstInRow = barIndex === 0;
         const lastBar = lastRow && barIndex === row.bars.length - 1;
         const barW = (barWidth(bar) + (firstInRow ? 100 : 0)) * stretch;
+        const enters = barNumber++ >= animateFrom;
+        const group = ctx.openGroup("takt") as SVGGElement;
         const stave = new Stave(x, rowIndex * ROW_HEIGHT - 6, barW);
 
         if (bar.time) currentTime = bar.time;
@@ -208,6 +248,7 @@ export function MelodyStaff({
                     : BarlineType.SINGLE,
         );
         stave.setContext(ctx).draw();
+        const staveParts = group.childElementCount;
 
         const notes = bar.notes.map((note) => staveNote(note, clef));
         for (const note of notes) {
@@ -284,14 +325,40 @@ export function MelodyStaff({
           );
           ctx.restore();
         }
+        ctx.closeGroup();
+
+        const elements = notes.map((note) => note.getSVGElement());
+        noteElements.current.push(...elements);
+        if (enters) {
+          const parts = Array.from(group.children) as SVGElement[];
+          const begin = entered * step;
+          const end = begin + notes.length * step;
+          parts.forEach((part, i) => {
+            if (elements.includes(part)) return;
+            part.classList.add("choral-einblenden");
+            part.style.animationDelay = `${i < staveParts ? begin : end}ms`;
+          });
+          for (const element of elements) {
+            element?.classList.add("choral-note");
+            if (element) element.style.animationDelay = `${entered * step}ms`;
+            entered += 1;
+          }
+        }
         x += barW;
       });
     });
-  }, [bars, clef, complete, dark, musicKey, time]);
+  }, [bars, clef, complete, dark, musicKey, songId, time]);
 
   useEffect(() => {
     void draw();
   }, [draw]);
+
+  useEffect(() => {
+    if (activeNote === null) return;
+    const element = noteElements.current[activeNote];
+    element?.classList.add("choral-klingt");
+    return () => element?.classList.remove("choral-klingt");
+  }, [activeNote]);
 
   useEffect(() => {
     const el = containerRef.current;
