@@ -147,7 +147,7 @@ const LOW_B_BY_MIDI: Partial<Record<number, FingeringEntry>> = {
   // 59 — H3
   59: entry([["1", "2"], ["3"]]),
   // 60 — C4
-  60: entry([["1"], ["1", "3"]]),
+  60: entry([["1"], ["1", "3"], ["4"]]),
   // 61 — Des4
   61: entry([["2"], ["2", "3"]]),
   // 62 — D4
