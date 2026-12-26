@@ -19,13 +19,6 @@ import type { Chorale, GameMode, GameSettings } from "./types";
  */
 type RankedSettings = Pick<GameSettings, "mode" | "extras">;
 
-export const CHORALE_VARIANTS = [
-  { id: "auswahl", label: "Auswahl" },
-  { id: "eintippen", label: "Eintippen" },
-  { id: "auswahl-extra", label: "Auswahl mit Weihnachtsliedern" },
-  { id: "eintippen-extra", label: "Eintippen mit Weihnachtsliedern" },
-] as const;
-
 export function variantSettings(variant: string): RankedSettings | null {
   const all: RankedSettings[] = [
     { mode: "auswahl", extras: false },

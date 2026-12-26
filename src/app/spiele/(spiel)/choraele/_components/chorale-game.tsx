@@ -30,13 +30,9 @@ import {
 } from "../_lib/catalogue";
 import { matchAnswer, matchesNumber, matchTitle } from "../_lib/match-answer";
 import { toneSequence } from "../_lib/playback";
+import { buildQueue, variantSettings, type SongPlay } from "../_lib/replay";
 import {
-  buildQueue,
   CHORALE_VARIANTS,
-  variantSettings,
-  type SongPlay,
-} from "../_lib/replay";
-import {
   DEFAULT_SETTINGS,
   readStored,
   recordKey,

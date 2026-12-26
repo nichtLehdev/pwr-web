@@ -1,8 +1,8 @@
 import { describe, expect, it } from "@jest/globals";
 import { songPool } from "../catalogue";
+import { CHORALE_VARIANTS } from "../records";
 import {
   buildQueue,
-  CHORALE_VARIANTS,
   replayChorales,
   scoreSong,
   variantSettings,
