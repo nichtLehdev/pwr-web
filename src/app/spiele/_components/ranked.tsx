@@ -270,12 +270,18 @@ export function LeaderboardView({
       )}
       {board.data?.myBest != null && !mineVisible && (
         <p className="text-ink dark:text-night-text text-center font-bold">
-          Dein Bestwert: {board.data.myBest}, Platz {board.data.myRank}.
+          Dein Bestwert: {board.data.myBest}
+          {board.data.myRank ? `, Platz ${board.data.myRank}` : ""}.
         </p>
       )}
       {!active && (
         <p className="text-dark dark:text-night-muted text-center text-sm">
           Mit Anmeldung und Profil kommst du selbst in die Liste.
+        </p>
+      )}
+      {active?.inRankings === false && (
+        <p className="text-dark dark:text-night-muted text-center text-sm">
+          Dein Profil erscheint nicht in Bestenlisten.
         </p>
       )}
       <GameDock>

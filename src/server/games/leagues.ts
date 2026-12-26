@@ -70,9 +70,12 @@ async function settleGroup(db: Db, weekStart: Date, groupId: string) {
       createdAt: true,
       tier: true,
       hidden: true,
+      profile: { select: { inRankings: true } },
     },
   });
   if (members.length === 0) return;
+  const isOut = (m: (typeof members)[number]) =>
+    m.hidden || !m.profile.inRankings;
   const xp = await weeklyXp(
     db,
     members.map((m) => m.profileId),
@@ -80,7 +83,7 @@ async function settleGroup(db: Db, weekStart: Date, groupId: string) {
   );
   const visible = rank(
     members
-      .filter((m) => !m.hidden)
+      .filter((m) => !isOut(m))
       .map((m) => ({ ...m, xp: xp.get(m.profileId) ?? 0 })),
   );
   await db.$transaction([
@@ -102,14 +105,12 @@ async function settleGroup(db: Db, weekStart: Date, groupId: string) {
         },
       }),
     ),
-    ...members
-      .filter((m) => m.hidden)
-      .map((m) =>
-        db.gameLeagueMember.update({
-          where: { id: m.id },
-          data: { outcome: 0 },
-        }),
-      ),
+    ...members.filter(isOut).map((m) =>
+      db.gameLeagueMember.update({
+        where: { id: m.id },
+        data: { outcome: 0 },
+      }),
+    ),
   ]);
 }
 
@@ -136,9 +137,9 @@ export async function ensureLeagueMembership(
   if (existing) return;
   const profile = await db.gameProfile.findUnique({
     where: { id: profileId },
-    select: { tier: true },
+    select: { tier: true, inRankings: true },
   });
-  if (!profile) return;
+  if (!profile?.inRankings) return;
   const groups = await db.gameLeagueMember.groupBy({
     by: ["groupId", "tier"],
     where: { weekStart },
@@ -163,6 +164,16 @@ export async function ensureLeagueMembership(
     data: [{ profileId, weekStart, groupId, tier: profile.tier }],
     skipDuplicates: true,
   });
+}
+
+/** Wieder eingeschaltet: Wer diese Woche schon XP hat, ist sofort dabei. */
+export async function rejoinLeague(
+  db: Db,
+  profileId: string,
+  now = new Date(),
+): Promise<void> {
+  const xp = await weeklyXp(db, [profileId], weekStartOf(now));
+  if (xp.get(profileId)) await ensureLeagueMembership(db, profileId, now);
 }
 
 export type LeagueStanding = {
@@ -197,7 +208,7 @@ export async function leagueStanding(
     }),
     db.gameProfile.findUnique({
       where: { id: profileId },
-      select: { tier: true },
+      select: { tier: true, inRankings: true },
     }),
     db.gameLeagueMember.findFirst({
       where: { profileId, weekStart: { lt: weekStart } },
@@ -211,10 +222,16 @@ export async function leagueStanding(
     tier: me?.tier ?? profile?.tier ?? 0,
     lastOutcome: last?.outcome ?? null,
   };
-  if (!me) return { ...base, joined: false, movement: false, members: [] };
+  if (!me || !profile?.inRankings)
+    return { ...base, joined: false, movement: false, members: [] };
 
   const members = await db.gameLeagueMember.findMany({
-    where: { weekStart, groupId: me.groupId, hidden: false },
+    where: {
+      weekStart,
+      groupId: me.groupId,
+      hidden: false,
+      profile: { inRankings: true },
+    },
     select: {
       id: true,
       profileId: true,

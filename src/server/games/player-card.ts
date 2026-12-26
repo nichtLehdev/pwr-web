@@ -19,13 +19,13 @@ async function profileBehind(
 ): Promise<string | null> {
   if (source === "board") {
     const best = await db.gameEndlessBest.findFirst({
-      where: { id: key, hidden: false },
+      where: { id: key, hidden: false, profile: { inRankings: true } },
       select: { profileId: true },
     });
     return best?.profileId ?? null;
   }
   const member = await db.gameLeagueMember.findFirst({
-    where: { id: key, hidden: false },
+    where: { id: key, hidden: false, profile: { inRankings: true } },
     select: { profileId: true, groupId: true, weekStart: true },
   });
   if (!member) return null;

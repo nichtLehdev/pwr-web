@@ -30,10 +30,12 @@ import {
 import {
   adoptLocalProgress,
   applyProgress,
+  clearLocalProgress,
   collectProgress,
   PROGRESS_CHANGED_EVENT,
   setActiveProfileScope,
 } from "../_lib/profiles/scope";
+import { dropProfileFromOutbox } from "../_lib/stats/storage";
 import { GameDock } from "./game-shell-context";
 import { Toni } from "./toni";
 
@@ -42,6 +44,8 @@ export type GameProfile = {
   name: string;
   color: string;
   instruments: string[];
+  /** Fehlt in älteren Zwischenspeichern; dann gilt „an“. */
+  inRankings?: boolean;
 };
 
 const CHOSEN_KEY = "pwr.spiele.v1.profile";
@@ -336,11 +340,13 @@ export function ProfileEditor({
   const [color, setColor] = useState<ProfileColor>(
     profile && isProfileColor(profile.color) ? profile.color : "messing",
   );
+  const [inRankings, setInRankings] = useState(profile?.inRankings !== false);
   const [saved, setSaved] = useState<GameProfile | null>(profile);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const create = api.gameProfiles.create.useMutation();
   const update = api.gameProfiles.update.useMutation();
   const remove = api.gameProfiles.delete.useMutation();
+  const { active, choose } = useProfiles();
   const busy = create.isPending || update.isPending || remove.isPending;
   const error = create.error ?? update.error ?? remove.error;
 
@@ -351,15 +357,24 @@ export function ProfileEditor({
 
   const save = async () => {
     const result = saved
-      ? await update.mutateAsync({ id: saved.id, instruments, color })
-      : await create.mutateAsync({ instruments, color });
+      ? await update.mutateAsync({
+          id: saved.id,
+          instruments,
+          color,
+          inRankings,
+        })
+      : await create.mutateAsync({ instruments, color, inRankings });
     // Ein neues Profil erscheint erst nach dem Namen in der Liste, sonst springt das Spiel sofort los.
     if (!saved) {
       adoptLocalProgress(result.id);
       setSaved(result);
       return;
     }
-    await utils.gameProfiles.list.invalidate();
+    await Promise.all([
+      utils.gameProfiles.list.invalidate(),
+      utils.gameLeagues.standing.invalidate(),
+      utils.gameEndless.board.invalidate(),
+    ]);
     onDone(result);
   };
 
@@ -493,6 +508,42 @@ export function ProfileEditor({
         </div>
       </section>
 
+      <button
+        type="button"
+        role="switch"
+        aria-checked={inRankings}
+        aria-labelledby="profil-ranglisten"
+        aria-describedby="profil-ranglisten-hinweis"
+        onClick={() => setInRankings((on) => !on)}
+        className={cn(
+          "spiel-tile flex items-center gap-4 px-3 py-3 text-left",
+          GAME_FOCUS_RING,
+        )}
+      >
+        <span className="min-w-0 flex-1">
+          <span id="profil-ranglisten" className="block font-bold">
+            In Ligen und Bestenlisten zeigen
+          </span>
+          <span
+            id="profil-ranglisten-hinweis"
+            className="text-dark dark:text-night-muted mt-0.5 block text-sm leading-snug font-normal"
+          >
+            {inRankings
+              ? "Andere sehen Name, Farbe, XP und Bestwerte."
+              : "Niemand sonst sieht dieses Profil. XP und Fortschritt zählen weiter."}
+          </span>
+        </span>
+        <span
+          aria-hidden
+          className={cn(
+            "border-ink dark:border-night-text flex h-7 w-12 shrink-0 items-center rounded-full border-2 px-0.5",
+            inRankings && "bg-primary justify-end",
+          )}
+        >
+          <span className="bg-ink dark:bg-night-text h-5 w-5 rounded-full" />
+        </span>
+      </button>
+
       {error && (
         <p
           role="alert"
@@ -526,7 +577,11 @@ export function ProfileEditor({
                   disabled={busy}
                   onClick={async () => {
                     await remove.mutateAsync({ id: saved.id });
+                    dropProfileFromOutbox(saved.id);
                     await utils.gameProfiles.list.invalidate();
+                    // Erst jetzt: Bis dahin schreibt das aktive Profil noch mit.
+                    clearLocalProgress(saved.id);
+                    if (active?.id === saved.id) choose(null);
                     onCancel?.();
                   }}
                 >
