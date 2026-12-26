@@ -81,6 +81,7 @@ model User {
 
   gameResults GameResult[] @relation("UserGameResults")
   gameProfiles GameProfile[] @relation("UserGameProfiles")
+  choirChallenges GameChoirChallenge[]
 
   maintenanceUpdates MaintenanceState[] @relation("MaintenanceUpdatedBy")
 
@@ -154,6 +155,7 @@ model GameProfile {
   taskRewards   GameTaskReward[]
   endlessRuns   GameEndlessRun[]
   endlessBests  GameEndlessBest[]
+  choirMembers  GameChoirMember[]
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
@@ -2415,4 +2417,39 @@ model GameEndlessBest {
   @@unique([profileId, game, variant])
   @@index([game, variant, score])
   @@map("game_endless_best")
+}
+
+/// Gemeinsame Aufgabe eines Chors: XP sammeln oder Choräle üben. Mitmachen kann, wer den Code kennt.
+model GameChoirChallenge {
+  id        String            @id @default(uuid())
+  code      String            @unique
+  name      String
+  ownerId   String
+  owner     User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Gesetzt, wenn XP gesammelt werden; sonst gilt `chorales`.
+  goalXp    Int?
+  /// Kennungen aus dem Katalog des Choräle-Ratens.
+  chorales  String[]
+  startsAt  DateTime          @default(now())
+  endsAt    DateTime
+  members   GameChoirMember[]
+
+  @@index([ownerId])
+  @@index([endsAt])
+  @@map("game_choir_challenge")
+}
+
+model GameChoirMember {
+  id          String             @id @default(uuid())
+  challengeId String
+  challenge   GameChoirChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  profileId   String
+  profile     GameProfile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  /// Welche Choräle der Aufgabe dieses Profil schon erkannt hat.
+  practised   String[]
+  joinedAt    DateTime           @default(now())
+
+  @@unique([challengeId, profileId])
+  @@index([profileId])
+  @@map("game_choir_member")
 }

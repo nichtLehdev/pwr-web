@@ -78,6 +78,46 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+type GroupProps = Pick<Props, "settings" | "onChange">;
+
+export function MelodyGroup({ settings, onChange }: GroupProps) {
+  return (
+    <Group title="Melodie">
+      <ChoiceCard
+        title="Noten sehen"
+        hint="Du liest die ersten Takte"
+        selected={!settings.byEar}
+        onSelect={() => onChange({ ...settings, byEar: false })}
+      />
+      <ChoiceCard
+        title="Nach Gehör"
+        hint="Du hörst die ersten Takte, ohne Noten"
+        selected={settings.byEar}
+        onSelect={() => onChange({ ...settings, byEar: true })}
+      />
+    </Group>
+  );
+}
+
+export function ClefGroup({ settings, onChange }: GroupProps) {
+  return (
+    <Group title="Schlüssel">
+      <ChoiceCard
+        title="Violinschlüssel"
+        hint="Melodie wie im Choralbuch"
+        selected={settings.clef === "treble"}
+        onSelect={() => onChange({ ...settings, clef: "treble" })}
+      />
+      <ChoiceCard
+        title="Bassschlüssel"
+        hint="Melodie eine Oktave tiefer"
+        selected={settings.clef === "bass"}
+        onSelect={() => onChange({ ...settings, clef: "bass" })}
+      />
+    </Group>
+  );
+}
+
 export function SetupView({
   settings,
   records,
@@ -122,20 +162,7 @@ export function SetupView({
         />
       </Group>
 
-      <Group title="Melodie">
-        <ChoiceCard
-          title="Noten sehen"
-          hint="Du liest die ersten Takte"
-          selected={!settings.byEar}
-          onSelect={() => onChange({ ...settings, byEar: false })}
-        />
-        <ChoiceCard
-          title="Nach Gehör"
-          hint="Du hörst die ersten Takte, ohne Noten"
-          selected={settings.byEar}
-          onSelect={() => onChange({ ...settings, byEar: true })}
-        />
-      </Group>
+      <MelodyGroup settings={settings} onChange={onChange} />
 
       <Group title="Lieder">
         <ChoiceCard
@@ -152,20 +179,7 @@ export function SetupView({
         />
       </Group>
 
-      <Group title="Schlüssel">
-        <ChoiceCard
-          title="Violinschlüssel"
-          hint="Melodie wie im Choralbuch"
-          selected={settings.clef === "treble"}
-          onSelect={() => onChange({ ...settings, clef: "treble" })}
-        />
-        <ChoiceCard
-          title="Bassschlüssel"
-          hint="Melodie eine Oktave tiefer"
-          selected={settings.clef === "bass"}
-          onSelect={() => onChange({ ...settings, clef: "bass" })}
-        />
-      </Group>
+      <ClefGroup settings={settings} onChange={onChange} />
 
       {record !== undefined && (
         <p className="text-dark dark:text-night-muted text-center text-sm">

@@ -8,6 +8,7 @@ import { GameHub, GameRows } from "./_components/game-hub";
 import { OfflineMenu } from "./_components/offline-menu";
 import { StatsSyncRunner } from "./_components/stats-sync-runner";
 import { ProfilesProvider } from "./_components/profiles";
+import { ChoirCard } from "./_components/choir-card";
 import { LeagueCard, WeeklyTasksCard } from "./_components/league";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -38,6 +39,7 @@ export default function SpielePage() {
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-start gap-x-10">
             <LeagueCard />
             <WeeklyTasksCard />
+            <ChoirCard />
           </div>
           <OfflineMenu />
           <StatsSyncRunner />
