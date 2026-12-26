@@ -52,7 +52,7 @@ updates:
       - dependency-name: "next"
         update-types: ["version-update:semver-major"]
       # typescript-eslint throws on TS >= 7 and breaks `pnpm lint`; drop once it supports TS 7.1:
-      # https://github.com/typescript-eslint/typescript-eslint/issues/10940
+      # https://github.com/typescript-eslint/typescript-eslint/issues/13457
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
 
