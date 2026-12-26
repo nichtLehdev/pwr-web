@@ -1,5 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from "@jest/globals";
 import {
+  clearLocalProgress,
+  setActiveProfileScope,
+} from "../../profiles/scope";
+import {
+  dropProfileFromOutbox,
   loadGameState,
   loadOutbox,
   mergeServerAggregates,
@@ -11,6 +16,12 @@ import {
 /** Minimaler localStorage-Ersatz für die Node-Testumgebung. */
 class MemoryStorage {
   private map = new Map<string, string>();
+  get length(): number {
+    return this.map.size;
+  }
+  key(index: number): string | null {
+    return [...this.map.keys()][index] ?? null;
+  }
   getItem(key: string): string | null {
     return this.map.get(key) ?? null;
   }
@@ -151,5 +162,25 @@ describe("mergeServerAggregates", () => {
     expect(merged.aggregates.bestStreak).toBe(11);
     // Lokales "gerade eben" ist jünger als das Server-Datum von 2020.
     expect(merged.aggregates.lastPlayedAt! > "2020-01-01").toBe(true);
+  });
+});
+
+describe("gelöschtes Profil", () => {
+  afterAll(() => setActiveProfileScope(null));
+
+  it("hinterlässt auf dem Gerät nichts, andere Profile bleiben", () => {
+    for (const id of ["weg", "bleibt"]) {
+      setActiveProfileScope({ id, instruments: [] });
+      recordResult("rhythmus", { score: 10 });
+      recordResult("griffe", { score: 20 });
+    }
+    dropProfileFromOutbox("weg");
+    clearLocalProgress("weg");
+
+    expect(loadOutbox().map((e) => e.profileId)).toEqual(["bleibt", "bleibt"]);
+    expect(loadGameState("griffe").aggregates.plays).toBe(1);
+    setActiveProfileScope({ id: "weg", instruments: [] });
+    expect(loadGameState("rhythmus").aggregates.plays).toBe(0);
+    expect(loadGameState("griffe").aggregates.plays).toBe(0);
   });
 });

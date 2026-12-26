@@ -133,9 +133,14 @@ export const gameProfilesRouter = createTRPCRouter({
   delete: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
-      const { count } = await ctx.db.gameProfile.deleteMany({
-        where: { id: input.id, userId: ctx.session.user.id },
-      });
+      const userId = ctx.session.user.id;
+      // Ergebnisse zuerst: Mit dem Profil verlören sie nur die Zuordnung.
+      const [, { count }] = await ctx.db.$transaction([
+        ctx.db.gameResult.deleteMany({
+          where: { profileId: input.id, userId },
+        }),
+        ctx.db.gameProfile.deleteMany({ where: { id: input.id, userId } }),
+      ]);
       if (count === 0) throw new TRPCError({ code: "NOT_FOUND" });
       return { deleted: true };
     }),

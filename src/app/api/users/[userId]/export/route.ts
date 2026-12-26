@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/server/better-auth";
 import { db } from "@/server/db";
+import { gameDataExport } from "@/server/games/data-export";
 import { userHasPermission } from "@/server/api/helpers/permissions";
 import { PERMISSIONS } from "@/lib/permissions";
 import { invoicePaymentState } from "@/lib/invoice-payment";
@@ -130,6 +131,8 @@ export async function GET(
         db.post.count({ where: { createdById: userId } }),
       ]);
 
+    const games = await gameDataExport(db, userId);
+
     const exportData = {
       exportedAt: new Date().toISOString(),
       user: {
@@ -249,6 +252,7 @@ export async function GET(
             unsubscribedAt: newsletterSubscriber.unsubscribedAt,
           }
         : null,
+      games,
       sessions: sessions,
       pageViews: pageViews,
       contentCounts: {

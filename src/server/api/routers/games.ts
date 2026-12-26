@@ -128,7 +128,6 @@ export const gamesRouter = createTRPCRouter({
     .input(z.object({ results: z.array(resultSchema).min(1).max(50) }))
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      // Fremde oder gelöschte Profile zählen nicht; das Ergebnis bleibt dem Konto.
       const owned = new Set(
         (
           await ctx.db.gameProfile.findMany({
@@ -150,14 +149,15 @@ export const gamesRouter = createTRPCRouter({
       );
       const fresh = input.results
         .filter((r) => !known.has(r.clientId))
+        // Nachzügler gelöschter oder fremder Profile gehören nicht ins Konto.
+        .filter((r) => !r.profileId || owned.has(r.profileId))
         .sort((a, b) => a.playedAt.getTime() - b.playedAt.getTime());
 
       let total = 0;
       let accepted = 0;
       const earning = new Set<string>();
       for (const r of fresh) {
-        const profileId =
-          r.profileId && owned.has(r.profileId) ? r.profileId : null;
+        const profileId = r.profileId ?? null;
         const xp = await xpForResult(ctx.db, userId, profileId, r);
         const created = await ctx.db.gameResult.createMany({
           data: [

@@ -30,10 +30,12 @@ import {
 import {
   adoptLocalProgress,
   applyProgress,
+  clearLocalProgress,
   collectProgress,
   PROGRESS_CHANGED_EVENT,
   setActiveProfileScope,
 } from "../_lib/profiles/scope";
+import { dropProfileFromOutbox } from "../_lib/stats/storage";
 import { GameDock } from "./game-shell-context";
 import { Toni } from "./toni";
 
@@ -341,6 +343,7 @@ export function ProfileEditor({
   const create = api.gameProfiles.create.useMutation();
   const update = api.gameProfiles.update.useMutation();
   const remove = api.gameProfiles.delete.useMutation();
+  const { active, choose } = useProfiles();
   const busy = create.isPending || update.isPending || remove.isPending;
   const error = create.error ?? update.error ?? remove.error;
 
@@ -526,7 +529,11 @@ export function ProfileEditor({
                   disabled={busy}
                   onClick={async () => {
                     await remove.mutateAsync({ id: saved.id });
+                    dropProfileFromOutbox(saved.id);
                     await utils.gameProfiles.list.invalidate();
+                    // Erst jetzt: Bis dahin schreibt das aktive Profil noch mit.
+                    clearLocalProgress(saved.id);
+                    if (active?.id === saved.id) choose(null);
                     onCancel?.();
                   }}
                 >
