@@ -14,7 +14,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: "Spiele & Übungen",
   description:
-    "Interaktive Übungen des Posaunenwerks Rheinland: Noten lesen, Griffe, Rhythmus und Notenwaage — kostenlos im Browser trainieren.",
+    "Interaktive Übungen des Posaunenwerks Rheinland: Noten lesen, Griffe, Rhythmus, Notenwaage und Choräle-Raten — kostenlos im Browser spielen.",
   path: "/spiele",
 });
 

@@ -1,7 +1,7 @@
 /** Zentrale Spiele-Übersicht — Quelle für Übersichtskarten, Shell-Titel, Suche und Statistik. */
 
 export type GameId =
-  "rhythmus" | "diktat" | "noten-lesen" | "griffe" | "notenwaage";
+  "rhythmus" | "diktat" | "noten-lesen" | "griffe" | "notenwaage" | "choraele";
 
 export type GameDefinition = {
   slug: GameId;
@@ -106,19 +106,32 @@ export const GAMES: readonly GameDefinition[] = [
       "puzzle",
     ],
   },
+  {
+    slug: "choraele",
+    title: "Choräle-Raten",
+    cardTitle: "Choräle-Raten",
+    cardDescription:
+      "Erkenne den Choral an den ersten Takten der Melodie, mit Bonus für Name und EG-Nummer",
+    metaDescription:
+      "Choräle-Raten: Die ersten Takte einer Melodie in Noten sehen und Name oder EG-Nummer erkennen, zur Auswahl oder zum Eintippen.",
+    searchKeywords: [
+      "choräle",
+      "choral",
+      "choräle raten",
+      "gesangbuch",
+      "eg",
+      "melodie",
+      "weihnachtslieder",
+      "quiz",
+    ],
+  },
 ];
 
 /** Angekündigte Spiele ohne Route — nur als Karte auf der Übersicht. */
 export const UPCOMING_GAMES: readonly Pick<
   GameDefinition,
   "cardTitle" | "cardDescription"
->[] = [
-  {
-    cardTitle: "Choräle-Raten",
-    cardDescription:
-      "Erkenne den Choral anhand der ersten Takte der Melodie in den Noten",
-  },
-];
+>[] = [];
 
 export function gameBySlug(
   slug: string | null | undefined,
