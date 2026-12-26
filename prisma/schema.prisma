@@ -147,6 +147,8 @@ model GameProfile {
   progress      Json         @default("{}")
   /// Liga-Stufe 0 (Piano) bis 4 (Fortissimo), gilt ab der nächsten Woche.
   tier          Int          @default(0)
+  /// Aus: für andere unsichtbar, also keine Liga, Bestenliste oder Spielkarte.
+  inRankings    Boolean      @default(true)
   results       GameResult[] @relation("GameProfileResults")
   leagueWeeks   GameLeagueMember[]
   taskRewards   GameTaskReward[]

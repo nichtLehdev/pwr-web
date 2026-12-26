@@ -11,6 +11,7 @@ import {
   mergeProgress,
   type ProgressValue,
 } from "@/app/spiele/_lib/profiles/progress-merge";
+import { rejoinLeague } from "@/server/games/leagues";
 import { playerCard } from "@/server/games/player-card";
 import { streakOf, streakWindowStart } from "@/server/games/streak";
 import type { Prisma } from "~/generated/prisma/client";
@@ -36,6 +37,7 @@ const select = {
   nameNoun: true,
   color: true,
   instruments: true,
+  inRankings: true,
   createdAt: true,
 } as const;
 
@@ -45,6 +47,7 @@ type Row = {
   nameNoun: string;
   color: string;
   instruments: string[];
+  inRankings: boolean;
   createdAt: Date;
 };
 
@@ -54,6 +57,7 @@ function present(row: Row) {
     name: profileName(row.nameAdjective, row.nameNoun),
     color: row.color,
     instruments: row.instruments,
+    inRankings: row.inRankings,
   };
 }
 
@@ -72,6 +76,7 @@ export const gameProfilesRouter = createTRPCRouter({
       z.object({
         instruments: instrumentsSchema,
         color: z.enum(PROFILE_COLOR_IDS),
+        inRankings: z.boolean().default(true),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -91,6 +96,7 @@ export const gameProfilesRouter = createTRPCRouter({
           nameNoun: name.noun,
           color: input.color,
           instruments: input.instruments,
+          inRankings: input.inRankings,
         },
         select,
       });
@@ -103,6 +109,7 @@ export const gameProfilesRouter = createTRPCRouter({
         id: z.string().uuid(),
         instruments: instrumentsSchema.optional(),
         color: z.enum(PROFILE_COLOR_IDS).optional(),
+        inRankings: z.boolean().optional(),
         rerollName: z.boolean().optional(),
       }),
     )
@@ -123,10 +130,13 @@ export const gameProfilesRouter = createTRPCRouter({
         data: {
           instruments: input.instruments,
           color: input.color,
+          inRankings: input.inRankings,
           ...(name && { nameAdjective: name.adjective, nameNoun: name.noun }),
         },
         select,
       });
+      if (row.inRankings && !current.inRankings)
+        await rejoinLeague(ctx.db, row.id);
       return present(row);
     }),
 

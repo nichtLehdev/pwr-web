@@ -14,7 +14,10 @@ function useStanding() {
   const { active, status } = useProfiles();
   const query = api.gameLeagues.standing.useQuery(
     { profileId: active?.id ?? "" },
-    { enabled: Boolean(active), refetchOnWindowFocus: true },
+    {
+      enabled: Boolean(active) && active?.inRankings !== false,
+      refetchOnWindowFocus: true,
+    },
   );
   return { active, status, standing: query.data, loading: query.isPending };
 }
@@ -101,6 +104,24 @@ export function LeagueCard() {
       </section>
     );
   }
+  if (active.inRankings === false) {
+    return (
+      <section
+        aria-label="Wochenliga"
+        className="border-rule dark:border-night-rule mb-8 flex items-center gap-4 border-b pb-5"
+      >
+        <p className="text-ink dark:text-night-text min-w-0 flex-1">
+          Ligen und Bestenlisten sind für dieses Profil aus.
+        </p>
+        <Link
+          href="/spiele/profile"
+          className="text-primary-ink dark:text-primary min-h-11 shrink-0 py-3 font-bold"
+        >
+          Ändern
+        </Link>
+      </section>
+    );
+  }
   if (!standing) return null;
 
   const meIndex = standing.members.findIndex((m) => m.isMe);
@@ -176,6 +197,21 @@ export function LeagueTable() {
           className="text-primary-ink dark:text-primary min-h-11 py-3 font-bold"
         >
           Zu den Profilen
+        </Link>
+      </div>
+    );
+  }
+  if (active.inRankings === false) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-3 pt-8 text-center">
+        <p className="text-ink dark:text-night-text text-xl font-extrabold">
+          Ligen sind für dieses Profil aus
+        </p>
+        <Link
+          href="/spiele/profile"
+          className="text-primary-ink dark:text-primary min-h-11 py-3 font-bold"
+        >
+          Im Profil ändern
         </Link>
       </div>
     );

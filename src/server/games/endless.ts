@@ -408,7 +408,7 @@ export async function endlessBoard(
   variant: string,
 ) {
   const top = await db.gameEndlessBest.findMany({
-    where: { game, variant, hidden: false },
+    where: { game, variant, hidden: false, profile: { inRankings: true } },
     orderBy: [{ score: "desc" }, { achievedAt: "asc" }],
     take: BOARD_SIZE,
     select: {
@@ -421,16 +421,22 @@ export async function endlessBoard(
   const mine = profileId
     ? await db.gameEndlessBest.findUnique({
         where: { profileId_game_variant: { profileId, game, variant } },
-        select: { score: true, achievedAt: true, hidden: true },
+        select: {
+          score: true,
+          achievedAt: true,
+          hidden: true,
+          profile: { select: { inRankings: true } },
+        },
       })
     : null;
   const myRank =
-    mine && !mine.hidden
+    mine && !mine.hidden && mine.profile.inRankings
       ? (await db.gameEndlessBest.count({
           where: {
             game,
             variant,
             hidden: false,
+            profile: { inRankings: true },
             OR: [
               { score: { gt: mine.score } },
               { score: mine.score, achievedAt: { lt: mine.achievedAt } },

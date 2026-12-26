@@ -17,6 +17,7 @@ export async function gameDataExport(db: Db, userId: string) {
         instruments: true,
         progress: true,
         tier: true,
+        inRankings: true,
         createdAt: true,
         updatedAt: true,
         leagueWeeks: {
