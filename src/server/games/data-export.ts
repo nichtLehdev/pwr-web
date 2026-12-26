@@ -1,11 +1,14 @@
 import type { PrismaClient } from "~/generated/prisma/client";
 import { profileName } from "@/app/spiele/_lib/profiles/names";
 
-type Db = Pick<PrismaClient, "gameProfile" | "gameResult">;
+type Db = Pick<
+  PrismaClient,
+  "gameProfile" | "gameResult" | "gameChoirChallenge"
+>;
 
 /** Alles, was die Spiele zu einem Konto speichern, für den Datenexport. */
 export async function gameDataExport(db: Db, userId: string) {
-  const [profiles, results] = await Promise.all([
+  const [profiles, results, choirChallenges] = await Promise.all([
     db.gameProfile.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
@@ -56,6 +59,14 @@ export async function gameDataExport(db: Db, userId: string) {
             lastReportAt: true,
           },
         },
+        choirMembers: {
+          orderBy: { joinedAt: "asc" },
+          select: {
+            practised: true,
+            joinedAt: true,
+            challenge: { select: { name: true, endsAt: true } },
+          },
+        },
       },
     }),
     db.gameResult.findMany({
@@ -75,6 +86,18 @@ export async function gameDataExport(db: Db, userId: string) {
         createdAt: true,
       },
     }),
+    db.gameChoirChallenge.findMany({
+      where: { ownerId: userId },
+      orderBy: { startsAt: "asc" },
+      select: {
+        code: true,
+        name: true,
+        goalXp: true,
+        chorales: true,
+        startsAt: true,
+        endsAt: true,
+      },
+    }),
   ]);
   return {
     profiles: profiles.map(({ nameAdjective, nameNoun, ...profile }) => ({
@@ -82,5 +105,6 @@ export async function gameDataExport(db: Db, userId: string) {
       ...profile,
     })),
     results,
+    choirChallenges,
   };
 }

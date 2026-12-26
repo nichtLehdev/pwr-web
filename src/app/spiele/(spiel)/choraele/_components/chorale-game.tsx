@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type ReactNode,
 } from "react";
 import { Heart, Play, Square } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
@@ -46,6 +47,7 @@ import {
   pickNumberOptions,
   pickOptions,
   pointsFor,
+  shuffle,
   START_PROGRESS,
   TYPING_ATTEMPTS,
   type Progress,
@@ -55,10 +57,20 @@ import { AnswerGrid } from "./answer-grid";
 import { CountUp } from "./count-up";
 import { ListenPanel } from "./listen-panel";
 import { MelodyStaffLoader } from "./melody-staff-loader";
+import { PracticeSetup } from "./practice-setup";
 import { ResultView, type PlayedSong } from "./result-view";
 import { SetupView } from "./setup-view";
 import { useMelodyPlayer } from "./use-melody-player";
 import { useRankedRun } from "./use-ranked-run";
+
+/** Übungsrunde einer Chor-Challenge statt eines Laufs für die Bestenliste. */
+export type Practice = {
+  title: string;
+  songs: readonly Chorale[];
+  onFinish: (correctIds: string[]) => void;
+  /** Steht im Ergebnis, wo sonst der Platz in der Bestenliste steht. */
+  result: ReactNode;
+};
 
 type Phase = "setup" | "play" | "result" | "board";
 
@@ -110,9 +122,13 @@ function newQuestion(
   };
 }
 
-export function ChoraleGame() {
+export function ChoraleGame({ practice }: { practice?: Practice }) {
   const { recordResult } = useGameStats("choraele");
-  const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
+  const [stored, setStored] = useState<GameSettings>(DEFAULT_SETTINGS);
+  const settings = useMemo<GameSettings>(
+    () => (practice ? { ...stored, mode: "auswahl", extras: true } : stored),
+    [practice, stored],
+  );
   const [records, setRecords] = useState<Records>({});
   const [phase, setPhase] = useState<Phase>("setup");
   const [queue, setQueue] = useState<Chorale[]>([]);
@@ -173,18 +189,22 @@ export function ChoraleGame() {
 
   // Gespeichertes erst nach dem Mount lesen (SSR-sicher).
   useEffect(() => {
-    const stored = readStored(loadGameState("choraele").settings);
+    const saved = readStored(loadGameState("choraele").settings);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSettings(stored.settings);
-    setRecords(stored.records);
+    setStored(saved.settings);
+    setRecords(saved.records);
   }, []);
 
   const changeSettings = useCallback(
     (next: GameSettings) => {
-      setSettings(next);
-      saveGameSettings("choraele", { ...next, records });
+      // Die Übungsrunde gibt Spielart und Lieder vor, das soll nicht hängen bleiben.
+      const kept = practice
+        ? { ...next, mode: stored.mode, extras: stored.extras }
+        : next;
+      setStored(kept);
+      saveGameSettings("choraele", { ...kept, records });
     },
-    [records],
+    [practice, records, stored],
   );
 
   // Fokus dorthin, wo es weitergeht: Eingabefeld oder „Weiter“.
@@ -206,8 +226,9 @@ export function ChoraleGame() {
 
   const start = async () => {
     if (settings.byEar) player.unlock();
-    const seed = await ranked.begin(recordKey(settings));
-    const songs = buildQueue(settings, seed);
+    const songs = practice
+      ? shuffle(practice.songs, Math.random)
+      : buildQueue(settings, await ranked.begin(recordKey(settings)));
     playRef.current = { guesses: [], bonus: null };
     setQueue(songs);
     setPlayed([]);
@@ -281,7 +302,7 @@ export function ChoraleGame() {
       ...list,
       { song: done.song, points: done.points, correct: done.correct },
     ]);
-    if (!typing) setProgress((p) => advance(p, done.correct));
+    if (!typing && !practice) setProgress((p) => advance(p, done.correct));
     ranked.add(playRef.current);
     playRef.current = { guesses: [], bonus: null };
   };
@@ -371,24 +392,29 @@ export function ChoraleGame() {
 
   const finish = () => {
     const key = recordKey(settings);
-    const isRecord = score > (records[key] ?? 0);
+    const isRecord = !practice && score > (records[key] ?? 0);
     if (isRecord) {
       setRecords({ ...records, [key]: score });
       setNewRecord(true);
     }
     recordResult({
       score,
-      maxScore: typing
-        ? queue.reduce(
-            (sum, song) =>
-              sum + FULL_POINTS + (song.eg === null ? 0 : BONUS_POINTS),
-            0,
-          )
-        : undefined,
+      maxScore:
+        typing || practice
+          ? queue.reduce(
+              (sum, song) =>
+                sum + FULL_POINTS + (song.eg === null ? 0 : BONUS_POINTS),
+              0,
+            )
+          : undefined,
       durationMs: Date.now() - startedAt.current,
       meta: {
-        kind: "endless",
-        reached: played.filter((entry) => entry.correct).length,
+        ...(practice
+          ? { kind: "free" }
+          : {
+              kind: "endless",
+              reached: played.filter((entry) => entry.correct).length,
+            }),
         mode: settings.mode,
         extras: settings.extras,
         byEar: settings.byEar,
@@ -403,7 +429,13 @@ export function ChoraleGame() {
         records: { ...records, [key]: score },
       });
     }
-    void ranked.finish(score);
+    if (practice) {
+      practice.onFinish(
+        played.filter((entry) => entry.correct).map((entry) => entry.song.id),
+      );
+    } else {
+      void ranked.finish(score);
+    }
     setPhase("result");
   };
 
@@ -431,6 +463,20 @@ export function ChoraleGame() {
 
   const frame =
     "relative mx-auto flex w-full max-w-5xl flex-col gap-4 md:gap-5";
+
+  if (phase === "setup" && practice) {
+    return (
+      <div className={frame}>
+        <PracticeSetup
+          title={practice.title}
+          songs={practice.songs}
+          settings={settings}
+          onChange={changeSettings}
+          onStart={() => void start()}
+        />
+      </div>
+    );
+  }
 
   if (phase === "setup") {
     return (
@@ -474,17 +520,19 @@ export function ChoraleGame() {
           score={score}
           played={played}
           newRecord={newRecord}
-          allDone={!typing && played.length >= queue.length}
-          record={records[recordKey(settings)] ?? score}
+          allDone={!practice && !typing && played.length >= queue.length}
+          record={practice ? 0 : (records[recordKey(settings)] ?? score)}
           ranking={
-            ranked.outcome && (
-              <RankedSummary
-                game="choraele"
-                variant={recordKey(settings)}
-                outcome={ranked.outcome}
-                unit="Punkte"
-              />
-            )
+            practice
+              ? practice.result
+              : ranked.outcome && (
+                  <RankedSummary
+                    game="choraele"
+                    variant={recordKey(settings)}
+                    outcome={ranked.outcome}
+                    unit="Punkte"
+                  />
+                )
           }
           onRetry={() => void start()}
           onSetup={goToSetup}
@@ -504,7 +552,7 @@ export function ChoraleGame() {
       <GameBarSlot>
         {settings.byEar && <SoundToggle />}
         <div className="text-ink dark:text-night-text flex items-center gap-2 text-xs font-bold tabular-nums sm:gap-3 sm:text-sm">
-          {typing ? (
+          {typing || practice ? (
             <span>
               <span className="sr-only">Choral </span>
               {position}/{queue.length}
