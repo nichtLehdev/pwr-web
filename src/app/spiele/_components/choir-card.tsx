@@ -3,43 +3,19 @@
 import Link from "next/link";
 import { formatBerlin } from "@/lib/berlin-time";
 import { api } from "@/trpc/react";
-import {
-  challengePercent,
-  lastDay,
-  type ChallengeView,
-} from "../_lib/choir-challenge";
+import { lastDay, type ChallengeView } from "../_lib/choir-challenge";
 import { useProfiles } from "./profiles";
 
-export function challengeSummary(challenge: ChallengeView): string {
-  if (challenge.goalXp !== null) {
-    return `${challenge.xp.toLocaleString("de-DE")} von ${challenge.goalXp.toLocaleString("de-DE")} XP`;
-  }
-  const count = challenge.chorales.length;
-  return `${count} ${count === 1 ? "Choral" : "Choräle"} üben`;
+function challengeSummary({ table, myXp, joined }: ChallengeView): string {
+  if (!joined) return "Du machst noch nicht mit";
+  const xp = `${myXp.toLocaleString("de-DE")} XP`;
+  const me = table?.find((player) => player.isMe);
+  return me ? `Platz ${me.place} von ${table!.length} · ${xp}` : xp;
 }
 
 export function challengeEndLabel(challenge: ChallengeView): string {
   const day = formatBerlin(lastDay(new Date(challenge.endsAt)), "tagMonat");
   return challenge.over ? `Beendet am ${day}` : `Bis Sonntag, ${day}`;
-}
-
-export function ChallengeProgress({ challenge }: { challenge: ChallengeView }) {
-  const percent = challengePercent(challenge);
-  return (
-    <span
-      className="bg-rule dark:bg-night-rule block h-3 overflow-hidden rounded-full"
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={percent}
-      aria-label={`${challenge.name}: ${percent} Prozent geschafft`}
-    >
-      <span
-        className="bg-primary-ink dark:bg-primary block h-full rounded-full"
-        style={{ width: `${percent}%` }}
-      />
-    </span>
-  );
 }
 
 /** Auf der Übersicht: laufende Challenges, sonst ein Hinweis, dass es sie gibt. */
@@ -64,8 +40,8 @@ export function ChoirCard() {
       </h2>
       {running.length === 0 ? (
         <p className="text-ink dark:text-night-text">
-          Sammelt mit eurem Chor zusammen XP oder übt die Choräle für den
-          nächsten Sonntag.
+          Wer sammelt in eurem Chor die meisten XP? Den Code gebt ihr in der
+          Probe weiter.
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -78,7 +54,6 @@ export function ChoirCard() {
                 <span className="leading-snug font-bold break-words">
                   {challenge.name}
                 </span>
-                <ChallengeProgress challenge={challenge} />
                 <span className="text-dark dark:text-night-muted text-sm font-semibold">
                   {challengeSummary(challenge)} · {challengeEndLabel(challenge)}
                 </span>

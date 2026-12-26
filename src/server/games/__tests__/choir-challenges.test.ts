@@ -1,22 +1,28 @@
 import { describe, expect, it, jest } from "@jest/globals";
-import { joinChallenge, recordPractice, viewOf } from "../choir-challenges";
+import { joinChallenge, viewOf } from "../choir-challenges";
 
 type Db = Parameters<typeof viewOf>[0];
 const NOW = new Date("2026-12-30T12:00:00+01:00");
 const END = new Date("2027-01-04T00:00:00+01:00");
+
+const member = (profileId: string, nameNoun: string, inRankings = true) => ({
+  id: `row-${nameNoun}`,
+  profileId,
+  profile: { nameAdjective: "kuehn", nameNoun, color: "gold", inRankings },
+});
 
 const row = {
   id: "c",
   code: "ABC234",
   name: "Chor",
   ownerId: "owner-secret",
-  goalXp: 1000,
-  chorales: ["wh-1", "wh-2"],
   startsAt: new Date("2026-12-28T00:00:00+01:00"),
   endsAt: END,
   members: [
-    { profileId: "me", practised: ["wh-1"] },
-    { profileId: "other-secret", practised: ["wh-1", "wh-2"] },
+    member("me", "a"),
+    member("first-secret", "b"),
+    member("tied-secret", "c"),
+    member("hidden-secret", "versteckt", false),
   ],
 };
 
@@ -25,7 +31,9 @@ describe("viewOf", () => {
     gameResult: {
       groupBy: jest.fn(async () => [
         { profileId: "me", _sum: { xp: 40 } },
-        { profileId: "other-secret", _sum: { xp: 60 } },
+        { profileId: "first-secret", _sum: { xp: 90 } },
+        { profileId: "tied-secret", _sum: { xp: 60 } },
+        { profileId: "hidden-secret", _sum: { xp: 500 } },
       ]),
     },
     gameTaskReward: {
@@ -33,14 +41,31 @@ describe("viewOf", () => {
     },
   } as unknown as Db;
 
-  it("zeigt nur die Summe und den eigenen Anteil", async () => {
+  it("ordnet nach XP, mit gleichem Platz bei Gleichstand", async () => {
     const view = await viewOf(db, row, { userId: "u", profileId: "me" }, NOW);
-    expect(view).toMatchObject({ xp: 120, myXp: 60, members: 2, joined: true });
-    expect(view.chorales).toEqual([
-      { id: "wh-1", known: 2, knownByMe: true },
-      { id: "wh-2", known: 1, knownByMe: false },
+    expect(view.table?.map((p) => [p.key, p.xp, p.place, p.isMe])).toEqual([
+      ["row-b", 90, 1, false],
+      ["row-a", 60, 2, true],
+      ["row-c", 60, 2, false],
     ]);
-    expect(JSON.stringify(view)).not.toContain("secret");
+    expect(view).toMatchObject({ myXp: 60, members: 4, joined: true });
+    expect(JSON.stringify(view)).not.toMatch(/secret|versteckt|500/);
+  });
+
+  it("zeigt ausgeblendeten Profilen nur ihnen selbst ihre XP", async () => {
+    const viewer = { userId: "u", profileId: "hidden-secret" };
+    const view = await viewOf(db, row, viewer, NOW);
+    expect(view.myXp).toBe(500);
+    expect(view.table).toHaveLength(3);
+    expect(view.table?.some((p) => p.isMe)).toBe(false);
+  });
+
+  it("zeigt die Tabelle erst nach dem Mitmachen", async () => {
+    for (const profileId of ["stranger", null]) {
+      const viewer = { userId: "owner-secret", profileId };
+      const view = await viewOf(db, row, viewer, NOW);
+      expect(view).toMatchObject({ table: null, myXp: 0, joined: false });
+    }
   });
 });
 
@@ -72,42 +97,5 @@ describe("joinChallenge", () => {
     const fake = db(found, others);
     await expect(joinChallenge(fake.db, "me", "ABC234", NOW)).rejects.toThrow();
     expect(fake.createMany).not.toHaveBeenCalled();
-  });
-});
-
-describe("recordPractice", () => {
-  const db = (endsAt: Date) => {
-    const update = jest.fn<(args: unknown) => Promise<object>>(
-      async () => ({}),
-    );
-    return {
-      update,
-      db: {
-        gameChoirMember: {
-          findUnique: jest.fn(async () => ({
-            id: "m",
-            practised: ["wh-1"],
-            challenge: { chorales: ["wh-1", "wh-2"], endsAt },
-          })),
-          update,
-        },
-      } as unknown as Db,
-    };
-  };
-
-  it("nimmt nur Choräle der Challenge dazu", async () => {
-    const fake = db(END);
-    await recordPractice(fake.db, "me", "c", ["wh-2", "wh-99"], NOW);
-    expect(fake.update).toHaveBeenCalledWith({
-      where: { id: "m" },
-      data: { practised: ["wh-1", "wh-2"] },
-    });
-  });
-
-  it("zählt nach dem Ende nicht mehr", async () => {
-    const fake = db(NOW);
-    const result = await recordPractice(fake.db, "me", "c", ["wh-2"], NOW);
-    expect(result).toEqual({ counted: false });
-    expect(fake.update).not.toHaveBeenCalled();
   });
 });

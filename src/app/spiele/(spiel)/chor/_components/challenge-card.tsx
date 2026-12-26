@@ -2,27 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Share2 } from "lucide-react";
+import { Check, Share2, Trophy } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
+import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
+import { challengeEndLabel } from "../../../_components/choir-card";
+import { PlayerName } from "../../../_components/player-card";
+import { useProfiles } from "../../../_components/profiles";
 import {
-  ChallengeProgress,
-  challengeEndLabel,
-  challengeSummary,
-} from "../../../_components/choir-card";
-import {
-  challengePercent,
   displayCode,
+  shortTable,
+  type ChallengePlayer,
   type ChallengeView,
 } from "../../../_lib/choir-challenge";
-import { CATALOGUE } from "../../choraele/_lib/catalogue";
 
-const titles = new Map(
-  CATALOGUE.map((song) => [
-    song.id,
-    song.eg === null ? song.title : `${song.title} · EG ${song.eg}`,
-  ]),
-);
+/** So viele Plätze stehen da, bevor man alle aufklappt. */
+const TOP = 10;
 const MUTED = "text-dark dark:text-night-muted text-sm";
 
 function ShareCode({ challenge }: { challenge: ChallengeView }) {
@@ -67,6 +62,52 @@ function ShareCode({ challenge }: { challenge: ChallengeView }) {
   );
 }
 
+function XpTable({ table, over }: { table: ChallengePlayer[]; over: boolean }) {
+  const [all, setAll] = useState(false);
+  const short = shortTable(table, TOP);
+  const total = table.reduce((sum, player) => sum + player.xp, 0);
+  return (
+    <div className="flex flex-col gap-2">
+      <ol className="flex flex-col">
+        {(all ? table : short).map((player) => (
+          <li
+            key={player.key}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2",
+              player.isMe &&
+                "on-orange bg-primary text-ink rounded-[var(--spiel-corner,1rem)]",
+            )}
+          >
+            <span className="w-6 text-right font-extrabold tabular-nums">
+              {player.place}
+            </span>
+            <PlayerName player={player} onOpen={null} />
+            {over && player.place === 1 && player.xp > 0 && (
+              <Trophy className="h-5 w-5 shrink-0" aria-label="gewonnen" />
+            )}
+            <span className="shrink-0 text-right font-extrabold tabular-nums">
+              {player.xp.toLocaleString("de-DE")} XP
+            </span>
+          </li>
+        ))}
+      </ol>
+      {short.length < table.length && (
+        <button
+          type="button"
+          aria-expanded={all}
+          className={`${MUTED} min-h-11 self-start font-bold underline`}
+          onClick={() => setAll((open) => !open)}
+        >
+          {all ? "Weniger zeigen" : `Alle ${table.length} zeigen`}
+        </button>
+      )}
+      {table.length > 1 && (
+        <p className={MUTED}>Zusammen {total.toLocaleString("de-DE")} XP</p>
+      )}
+    </div>
+  );
+}
+
 export function ChallengeCard({
   challenge,
   profileId,
@@ -80,7 +121,8 @@ export function ChallengeCard({
   const leave = api.gameChoir.leave.useMutation(refresh);
   const remove = api.gameChoir.remove.useMutation(refresh);
   const [asking, setAsking] = useState<"leave" | "remove" | null>(null);
-  const done = challengePercent(challenge) >= 100;
+  const { active } = useProfiles();
+  const hidden = active?.inRankings === false;
   const error = join.error ?? leave.error ?? remove.error;
 
   return (
@@ -97,60 +139,24 @@ export function ChallengeCard({
         </p>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <p className="font-bold">
-          {done && "Geschafft! "}
-          {done && challenge.goalXp === null
-            ? "Alle kennen eure Choräle."
-            : challengeSummary(challenge)}
+      {challenge.table && (
+        <XpTable table={challenge.table} over={challenge.over} />
+      )}
+      {challenge.joined && hidden && (
+        <p className={MUTED}>
+          Dein Profil ist ausgeblendet, deshalb stehst du nicht in der Tabelle.
+          Du hast {challenge.myXp.toLocaleString("de-DE")} XP.
         </p>
-        <ChallengeProgress challenge={challenge} />
-        {challenge.goalXp !== null && challenge.joined && (
-          <p className={MUTED}>
-            Davon von dir: {challenge.myXp.toLocaleString("de-DE")} XP. Das
-            siehst nur du.
-          </p>
-        )}
-      </div>
-
-      {challenge.chorales.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {challenge.chorales.map((choral) => (
-            <li key={choral.id} className="flex items-start gap-2">
-              <span className="mt-0.5 h-5 w-5 shrink-0">
-                {choral.knownByMe && (
-                  <Check
-                    className="text-primary-ink dark:text-primary h-5 w-5 stroke-[3]"
-                    aria-label="Von dir erkannt"
-                  />
-                )}
-              </span>
-              <span className="min-w-0 flex-1 font-semibold">
-                {titles.get(choral.id) ?? "Unbekannter Choral"}
-              </span>
-              {challenge.members > 0 && (
-                <span className="shrink-0 text-sm font-bold tabular-nums">
-                  {choral.known} von {challenge.members}
-                  <span className="sr-only"> haben ihn erkannt</span>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
       )}
 
       {!challenge.over && (
         <>
           {challenge.joined ? (
             <Link
-              href={
-                challenge.goalXp === null
-                  ? `/spiele/chor/ueben?code=${challenge.code}`
-                  : "/spiele"
-              }
+              href="/spiele"
               className="spiele-hub-action flex min-h-12 items-center justify-center text-lg font-extrabold"
             >
-              {challenge.goalXp === null ? "Jetzt üben" : "Spiel aussuchen"}
+              Spiel aussuchen
             </Link>
           ) : profileId ? (
             <div className="flex flex-col gap-2">
@@ -164,9 +170,9 @@ export function ChallengeCard({
                 Mitmachen
               </Button>
               <p className={MUTED}>
-                Die anderen sehen nur, was alle zusammen geschafft haben, keine
-                Namen und keine einzelnen Ergebnisse. In sehr kleinen Gruppen
-                lässt sich das erraten.
+                {hidden
+                  ? "Dein Profil ist ausgeblendet. Du siehst die Tabelle, stehst aber selbst nicht drin."
+                  : "Alle, die mitmachen, sehen deinen Spielnamen, deine Farbe und deine XP seit dem Start der Challenge."}
               </p>
             </div>
           ) : (
@@ -197,7 +203,7 @@ export function ChallengeCard({
           <p className="font-bold">
             {asking === "remove"
               ? "Für alle löschen? Das lässt sich nicht rückgängig machen."
-              : "Aussteigen? Dein Beitrag zählt dann nicht mehr mit."}
+              : "Aussteigen? Du stehst dann nicht mehr in der Tabelle."}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button

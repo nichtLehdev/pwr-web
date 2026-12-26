@@ -2426,10 +2426,6 @@ model GameChoirChallenge {
   name      String
   ownerId   String
   owner     User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  /// Gesetzt, wenn XP gesammelt werden; sonst gilt `chorales`.
-  goalXp    Int?
-  /// Kennungen aus dem Katalog des Choräle-Ratens.
-  chorales  String[]
   startsAt  DateTime          @default(now())
   endsAt    DateTime
   members   GameChoirMember[]
@@ -2445,8 +2441,6 @@ model GameChoirMember {
   challenge   GameChoirChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   profileId   String
   profile     GameProfile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  /// Welche Choräle der Aufgabe dieses Profil schon erkannt hat.
-  practised   String[]
   joinedAt    DateTime           @default(now())
 
   @@unique([challengeId, profileId])
