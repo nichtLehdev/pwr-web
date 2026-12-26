@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  gainForVolume,
+  loadVolume,
+  VOLUME_CHANGED_EVENT,
+} from "../../../_lib/volume";
 import { frequency, type Tone } from "../_lib/playback";
+
+const OUTPUT_GAIN = 0.16;
 
 /** Spielt eine Melodie mit weichem, blechähnlichem Klang ohne Klangdateien. */
 export function useMelodyPlayer() {
@@ -32,7 +39,7 @@ export function useMelodyPlayer() {
       if (ctx.state === "suspended") await ctx.resume();
 
       const output = ctx.createGain();
-      output.gain.value = 0.16;
+      output.gain.value = OUTPUT_GAIN * gainForVolume(loadVolume());
       const filter = ctx.createBiquadFilter();
       filter.type = "lowpass";
       filter.frequency.value = octaveDown ? 1100 : 1700;
@@ -72,6 +79,22 @@ export function useMelodyPlayer() {
     },
     [stop],
   );
+
+  // Der Regler wirkt sofort, auch mitten in der Melodie.
+  useEffect(() => {
+    const onVolume = (event: Event) => {
+      const volume = (event as CustomEvent<number>).detail;
+      if (outputRef.current && contextRef.current) {
+        outputRef.current.gain.setTargetAtTime(
+          OUTPUT_GAIN * gainForVolume(volume),
+          contextRef.current.currentTime,
+          0.02,
+        );
+      }
+    };
+    window.addEventListener(VOLUME_CHANGED_EVENT, onVolume);
+    return () => window.removeEventListener(VOLUME_CHANGED_EVENT, onVolume);
+  }, []);
 
   useEffect(
     () => () => {
