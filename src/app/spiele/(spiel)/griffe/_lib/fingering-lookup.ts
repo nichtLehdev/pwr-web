@@ -96,83 +96,132 @@ const TRUMPET_BY_MIDI: Partial<Record<number, FingeringEntry>> = {
 };
 
 /**
- * BB♭‑Tuba, Konzert‑MIDI (kein Stimm-Offset). Griff = Naturton (34, 46, 53, 58, 62, 65)
- * minus Ventilsumme (Halbtöne: 1 = 2, 2 = 1, 3 = 3, 4 = 5). Erste Variante = Standard.
+ * Tenorhorn in B, Konzert‑MIDI. Griff = Naturton (46, 53, 58, 62, 65, 70) minus Ventilsumme
+ * (Halbtöne: 1 = 2, 2 = 1, 3 = 3, 4 = 5). Die B‑Tuba klingt eine Oktave tiefer → Lookup `+12`.
  */
-const TUBA_BY_MIDI: Partial<Record<number, FingeringEntry>> = {
-  // 34 — Konzert: B1 (Pedal, offen)
-  34: entry([["0"]]),
-  // 35 — Konzert: H1 (46 − 11 = 1+2+3+4)
-  35: entry([["1", "2", "3", "4"]]),
-  // 36 — Konzert: C2 (46 − 10 = 1+3+4)
-  36: entry([["1", "3", "4"]]),
-  // 37 — Konzert: Des2 (46 − 9 = 2+3+4)
-  37: entry([["2", "3", "4"]]),
-  // 38 — Konzert: D2 (46 − 8 = 1+2+4 bzw. 3+4)
-  38: entry([
-    ["1", "2", "4"],
-    ["3", "4"],
-  ]),
-  // 39 — Konzert: Es2 (46 − 7 = 1+4)
-  39: entry([["1", "4"]]),
-  // 40 — Konzert: E2 (46 − 6 = 2+4 bzw. 1+2+3)
+const LOW_B_BY_MIDI: Partial<Record<number, FingeringEntry>> = {
+  // 40 — E2
   40: entry([
     ["2", "4"],
     ["1", "2", "3"],
   ]),
-  // 41 — Konzert: F2 (46 − 5 = 4 bzw. 1+3)
+  // 41 — F2
   41: entry([["4"], ["1", "3"]]),
-  // 42 — Konzert: Ges2 (46 − 4 = 2+3)
+  // 42 — Ges2
   42: entry([["2", "3"]]),
-  // 43 — Konzert: G2 (46 − 3 = 1+2 bzw. 3)
+  // 43 — G2
   43: entry([["1", "2"], ["3"]]),
-  // 44 — Konzert: As2 (46 − 2 = 1)
+  // 44 — As2
   44: entry([["1"]]),
-  // 45 — Konzert: A2 (46 − 1 = 2)
+  // 45 — A2
   45: entry([["2"]]),
-  // 46 — Konzert: B2 (offen)
+  // 46 — B2
   46: entry([["0"]]),
-  // 47 — Konzert: H2 (53 − 6 = 1+2+3 bzw. 2+4)
+  // 47 — H2
   47: entry([
-    ["1", "2", "3"],
     ["2", "4"],
+    ["1", "2", "3"],
   ]),
-  // 48 — Konzert: C3 (53 − 5 = 1+3 bzw. 4)
-  48: entry([["1", "3"], ["4"]]),
-  // 49 — Konzert: Cis3 (53 − 4 = 2+3)
+  // 48 — C3
+  48: entry([["4"], ["1", "3"]]),
+  // 49 — Des3
   49: entry([["2", "3"]]),
-  // 50 — Konzert: D3 (53 − 3 = 1+2 bzw. 3)
+  // 50 — D3
   50: entry([["1", "2"], ["3"]]),
-  // 51 — Konzert: Es3 (53 − 2 = 1)
+  // 51 — Es3
   51: entry([["1"]]),
-  // 52 — Konzert: E3 (53 − 1 = 2)
+  // 52 — E3
   52: entry([["2"]]),
-  // 53 — Konzert: F3 (offen)
+  // 53 — F3
   53: entry([["0"]]),
-  // 54 — Konzert: Fis3 (58 − 4 = 2+3)
+  // 54 — Ges3
   54: entry([["2", "3"]]),
-  // 55 — Konzert: G3 (58 − 3 = 1+2 bzw. 3)
+  // 55 — G3
   55: entry([["1", "2"], ["3"]]),
-  // 56 — Konzert: As3 (58 − 2 = 1)
+  // 56 — As3
   56: entry([["1"]]),
-  // 57 — Konzert: A3 (58 − 1 = 2)
+  // 57 — A3
   57: entry([["2"]]),
-  // 58 — Konzert: B3 (offen)
+  // 58 — B3
   58: entry([["0"]]),
-  // 59 — Konzert: H3 (62 − 3 = 1+2 bzw. 3)
+  // 59 — H3
   59: entry([["1", "2"], ["3"]]),
-  // 60 — Konzert: C4 (62 − 2 = 1)
-  60: entry([["1"]]),
-  // 61 — Konzert: Des4 (62 − 1 = 2 bzw. 65 − 4 = 2+3)
+  // 60 — C4
+  60: entry([["1"], ["1", "3"], ["4"]]),
+  // 61 — Des4
   61: entry([["2"], ["2", "3"]]),
-  // 62 — Konzert: D4 (offen)
-  62: entry([["0"]]),
-  // 63 — Konzert: Es4 (65 − 2 = 1)
+  // 62 — D4
+  62: entry([["0"], ["1", "2"], ["3"]]),
+  // 63 — Es4
   63: entry([["1"]]),
-  // 64 — Konzert: E4 (65 − 1 = 2)
+  // 64 — E4
   64: entry([["2"]]),
-  // 65 — Konzert: F4 (offen)
+  // 65 — F4
   65: entry([["0"]]),
+  // 66 — Ges4
+  66: entry([["2", "3"]]),
+  // 67 — G4
+  67: entry([["1", "2"], ["3"]]),
+  // 68 — As4
+  68: entry([["1"]]),
+  // 69 — A4
+  69: entry([["2"]]),
+  // 70 — B4
+  70: entry([["0"]]),
+};
+
+/** F‑Horn (ohne B‑Seite), geschriebenes MIDI. Naturtöne: 55, 60, 64, 67, 72, 74, 76, 79. */
+const HORN_F_BY_MIDI: Partial<Record<number, FingeringEntry>> = {
+  // 55 — G3
+  55: entry([["0"], ["1", "3"]]),
+  // 56 — As3
+  56: entry([["2", "3"]]),
+  // 57 — A3
+  57: entry([["1", "2"], ["3"]]),
+  // 58 — B3
+  58: entry([["1"]]),
+  // 59 — H3
+  59: entry([["2"]]),
+  // 60 — C4
+  60: entry([["0"]]),
+  // 61 — Des4
+  61: entry([["1", "2"], ["3"]]),
+  // 62 — D4
+  62: entry([["1"], ["1", "3"]]),
+  // 63 — Es4
+  63: entry([["2"], ["2", "3"]]),
+  // 64 — E4
+  64: entry([["0"], ["1", "2"], ["3"]]),
+  // 65 — F4
+  65: entry([["1"]]),
+  // 66 — Ges4
+  66: entry([["2"]]),
+  // 67 — G4
+  67: entry([["0"]]),
+  // 68 — As4
+  68: entry([["2", "3"]]),
+  // 69 — A4
+  69: entry([["1", "2"], ["3"]]),
+  // 70 — B4
+  70: entry([["1"]]),
+  // 71 — H4
+  71: entry([["2"]]),
+  // 72 — C5
+  72: entry([["0"]]),
+  // 73 — Des5
+  73: entry([["2"], ["1", "2"], ["3"]]),
+  // 74 — D5
+  74: entry([["0"], ["1"]]),
+  // 75 — Es5
+  75: entry([["2"], ["2", "3"]]),
+  // 76 — E5
+  76: entry([["0"], ["1", "2"], ["3"]]),
+  // 77 — F5
+  77: entry([["1"]]),
+  // 78 — Ges5
+  78: entry([["2"]]),
+  // 79 — G5
+  79: entry([["0"]]),
 };
 
 /**
@@ -238,17 +287,9 @@ const TROMBONE_BY_MIDI: Partial<Record<number, FingeringEntry>> = {
   40: entry([["7"]]),
 };
 
-function tableFor(
-  inst: GriffeInstrumentId,
-): Partial<Record<number, FingeringEntry>> {
-  if (inst === "trombone") return TROMBONE_BY_MIDI;
-  if (inst === "tuba") return TUBA_BY_MIDI;
-  return TRUMPET_BY_MIDI;
-}
-
-/** Konzerttonlage auf dem System → MIDI in der B‑Trompeten‑Grifftabelle (+2). */
-function trumpetTableMidiFromConcertDisplayMidi(concertMidi: number): number {
-  return concertMidi + 2;
+/** Drei Ventile haben kein viertes: solche Varianten fallen beim Tenorhorn weg. */
+function withoutFourthValve(e: FingeringEntry): FingeringEntry {
+  return { ...e, variants: e.variants.filter((v) => !v.includes("4")) };
 }
 
 export function getRawFingeringEntry(
@@ -256,15 +297,22 @@ export function getRawFingeringEntry(
   p: WrittenPitch,
 ): FingeringEntry | null {
   const m = writtenPitchToMidi(p);
-  const t = tableFor(inst);
-
-  if (inst === "trumpet_c" || inst === "trumpet_bb") {
-    const lk =
-      inst === "trumpet_c" ? trumpetTableMidiFromConcertDisplayMidi(m) : m;
-    return TRUMPET_BY_MIDI[lk] ?? null;
+  switch (inst) {
+    case "trumpet_c":
+      return TRUMPET_BY_MIDI[m + 2] ?? null;
+    case "trumpet_bb":
+      return TRUMPET_BY_MIDI[m] ?? null;
+    case "horn_f":
+      return HORN_F_BY_MIDI[m] ?? null;
+    case "tenorhorn": {
+      const e = LOW_B_BY_MIDI[m];
+      return e ? withoutFourthValve(e) : null;
+    }
+    case "trombone":
+      return TROMBONE_BY_MIDI[m] ?? null;
+    case "tuba":
+      return LOW_B_BY_MIDI[m + 12] ?? null;
   }
-
-  return t[m] ?? null;
 }
 
 /** Für Anfänger/Mittel nur erste Variante; Fortgeschritten alle. */
@@ -275,7 +323,8 @@ export function fingeringsForDifficulty(
 ): FingeringEntry | null {
   const raw = getRawFingeringEntry(inst, p);
   if (!raw) return null;
-  if (difficulty === "advanced") return raw;
+  // Tuben gibt es mit drei und vier Ventilen: 1+3 und 4 gelten immer beide.
+  if (difficulty === "advanced" || inst === "tuba") return raw;
   return {
     variants: [raw.variants[0]!],
     merkhilfe: raw.merkhilfe,
@@ -405,8 +454,8 @@ export function merkhilfeFor(
   if (inst === "trombone") {
     return `Merke dir die Zugposition für ${label} — gleichbleibender Strich, andere Partialtöne.`;
   }
-  if (inst === "tuba") {
-    return `Für ${label}: Quart-Ventil (4) wechselt oft die Ebene — mit Lehrkraft abstimmen.`;
+  if (raw?.variants.some((v) => v.includes("4"))) {
+    return `Für ${label}: Ventil 4 klingt wie 1+3, nur sauberer. Ohne viertes Ventil nimmst du 1+3.`;
   }
   return `Für ${label}: langsam die Ventilkombination vergleichen (1 = Zeigefinger oben).`;
 }

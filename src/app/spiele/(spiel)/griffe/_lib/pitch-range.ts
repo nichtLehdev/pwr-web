@@ -1,18 +1,18 @@
 import type {
-  DifficultyId,
   GermanLetter,
   InstrumentId,
   WrittenPitch,
 } from "../../noten-lesen/_lib/types";
-import { midiToWrittenPitch, pitchPool } from "../../noten-lesen/_lib/ranges";
+import { midiToWrittenPitch } from "../../noten-lesen/_lib/ranges";
 import type { GriffeDifficultyId, GriffeInstrumentId } from "./types";
 
-/** B‑Trompete nutzt denselben geschriebenen Pool wie die C‑Stimme. */
+/** Instrument mit demselben Schlüssel im Noten-Lese-Spiel. */
 export function griffeToNotenInstrumentId(
   id: GriffeInstrumentId,
 ): InstrumentId {
   if (id === "trumpet_bb") return "trumpet_c";
-  return id as InstrumentId;
+  if (id === "tenorhorn") return "trombone";
+  return id;
 }
 
 function p(
@@ -28,7 +28,7 @@ function p(
  * dessen Umfänge etwa einen Posaunen-Anfänger um den 2. Zug statt um B2 ergäben.
  */
 
-/** Posaune (Konzert, Bassschlüssel): Anfänger = B2–F3 in B-Dur. */
+/** Posaune und Tenorhorn (Konzert, Bassschlüssel): Anfänger = B2–F3 in B-Dur. */
 const TROMBONE_BEGINNER: WrittenPitch[] = [
   p("H", 2, -1), // B2 — 1. Zug
   p("C", 3), // C3 — 6. Zug
@@ -46,7 +46,7 @@ const TROMBONE_INTERMEDIATE: WrittenPitch[] = [
   p("H", 3, -1), // B3 — 1. Zug
 ];
 
-/** Trompete, geschriebene B-Lage (C-Stimme: `pick-pitch` wandelt −2 nach Konzert). Anfänger: C4–G4. */
+/** Trompete und Horn, geschriebene B-Lage (C-Stimme: `pick-pitch` wandelt −2 nach Konzert). Anfänger: C4–G4. */
 const TRUMPET_BEGINNER: WrittenPitch[] = [
   p("C", 4), // C4 — offen
   p("D", 4), // D4 — 1+3
@@ -73,7 +73,9 @@ export function griffeAdvancedDisplayMidiRange(
   hi: number;
 } {
   if (instrument === "trombone") return { lo: 40, hi: 67 }; // E2–G4 (Konzert)
-  if (instrument === "tuba") return { lo: 34, hi: 65 }; // B1–F4 (Konzert)
+  if (instrument === "tuba") return { lo: 29, hi: 58 }; // F1–B3 (Konzert)
+  if (instrument === "tenorhorn") return { lo: 40, hi: 67 }; // E2–G4 (Konzert)
+  if (instrument === "horn_f") return { lo: 55, hi: 79 }; // geschriebenes G3–G5
   if (instrument === "trumpet_c") return { lo: 52, hi: 86 }; // Konzert E3–D6
   return { lo: 54, hi: 88 }; // geschriebenes Ges3–E6
 }
@@ -110,20 +112,19 @@ export function spellingsForMidi(midi: number): WrittenPitch[] {
 
 /**
  * Feste Pools für Anfänger/Mittel; Fortgeschritten würfelt `pick-pitch` chromatisch.
- * Tuba ist (noch) nicht auswählbar und bleibt auf dem Noten-Lese-Pool.
+ * Tuba: dieselben Töne wie das Tenorhorn, eine Oktave tiefer.
  */
 export function griffePitchPool(
   instrument: GriffeInstrumentId,
   difficulty: GriffeDifficultyId,
 ): WrittenPitch[] {
   if (instrument === "tuba") {
-    const ni = griffeToNotenInstrumentId(instrument);
-    if (difficulty === "beginner") {
-      return pitchPool(ni, "beginner" as DifficultyId).slice(0, 6);
-    }
-    return pitchPool(ni, "beginner" as DifficultyId);
+    return griffePitchPool("tenorhorn", difficulty).map((pitch) => ({
+      ...pitch,
+      octave: pitch.octave - 1,
+    }));
   }
-  if (instrument === "trombone") {
+  if (instrument === "trombone" || instrument === "tenorhorn") {
     return difficulty === "intermediate"
       ? TROMBONE_INTERMEDIATE
       : TROMBONE_BEGINNER;

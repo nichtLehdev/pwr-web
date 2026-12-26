@@ -149,14 +149,14 @@ const TEMPLATES: ((
     );
   },
   (instruments, rng) => {
-    const options = PROFILE_INSTRUMENTS.filter(
-      (i) => instruments.includes(i.id) && i.griffe,
+    const options = PROFILE_INSTRUMENTS.filter((i) =>
+      instruments.includes(i.id),
     );
     if (options.length === 0) return null;
     const pick = options[Math.floor(rng() * options.length)]!;
     return instrumentTask(
       "griffe",
-      pick.griffe!,
+      pick.griffe,
       pick.label,
       3 + Math.floor(rng() * 3),
     );

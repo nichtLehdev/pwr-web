@@ -20,7 +20,7 @@ import {
 } from "../../../_lib/vexflow-compact";
 import type { StaffAccidentalLayout } from "../_lib/staff-accidental-layout";
 import type { ClefKind, WrittenPitch } from "../_lib/types";
-import { answerLabelForPitch } from "../_lib/pitch";
+import { answerLabelForPitch, staffHalfLineIndex } from "../_lib/pitch";
 import { writtenPitchToVexNoteKeyAndAccidental } from "../_lib/vex-pitch-key";
 
 /**
@@ -56,6 +56,11 @@ const REDRAW_DEBOUNCE_MS = 100;
  */
 export function preloadStaffFonts(): Promise<void> {
   return ensureVexFlowFonts();
+}
+
+/** Unter der zweiten Hilfslinie reicht der Platz nicht: Das System rückt je Tonstufe hoch. */
+function lowNoteShift(pitch: WrittenPitch, clef: ClefKind): number {
+  return Math.max(0, -5 - staffHalfLineIndex(pitch, clef)) * 5;
 }
 
 function styleNoteAndAccidentals(sn: StaveNote, color: string): void {
@@ -169,7 +174,9 @@ export function StaffDisplay({
       const staveWidth = Math.min(MAX_STAVE_WIDTH, Math.max(150, baseInner));
       /* Block mittig setzen, wenn die Höhe mehr hergibt als er braucht. */
       const staveY =
-        LOGICAL_STAVE_Y + Math.max(0, (logicalH - LOGICAL_BLOCK_H) / 2);
+        LOGICAL_STAVE_Y +
+        Math.max(0, (logicalH - LOGICAL_BLOCK_H) / 2) -
+        lowNoteShift(pitch, clef);
 
       el.innerHTML = "";
 

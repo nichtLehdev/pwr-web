@@ -174,6 +174,10 @@ function useProgressSync(active: GameProfile | null) {
 /** Hält Profile, gewähltes Profil und den Abgleich; setzt den Speicherbereich der Spiele. */
 export function ProfilesProvider({ children }: { children: ReactNode }) {
   const { data: sessionData, isPending: sessionPending } = useSession();
+  // Ohne Anmeldung meldet jede Auffrischung (Rückkehr in den Tab) wieder „pending“;
+  // nur das erste Laden darf ein laufendes Spiel verdecken.
+  const [sessionSeen, setSessionSeen] = useState(false);
+  if (!sessionPending && !sessionSeen) setSessionSeen(true);
   const userId = sessionData?.user?.id ?? null;
   const [hydrated, setHydrated] = useState(false);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -223,7 +227,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
   const synced = useProgressSync(skipped ? null : active);
 
   const status: Status =
-    sessionPending || !hydrated
+    !sessionSeen || !hydrated
       ? "loading"
       : !userId
         ? "anon"
