@@ -240,7 +240,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "dotenv",
-    versions: ["17.4.2"],
+    versions: ["17.4.2", "18.0.10"],
     license: "BSD-2-Clause",
     description: "Loads environment variables from .env file",
     homepage: "https://github.com/motdotla/dotenv#readme",
@@ -376,7 +376,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "react-image-crop",
-    versions: ["11.1.2"],
+    versions: ["12.0.1"],
     license: "ISC",
     description: "A responsive image cropping tool for React",
     homepage: "https://github.com/dominictobias/react-image-crop#readme",

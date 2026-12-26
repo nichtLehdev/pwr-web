@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import ReactCrop, {
+import {
+  ReactCrop,
   type Crop,
   type PixelCrop,
   centerCrop,
