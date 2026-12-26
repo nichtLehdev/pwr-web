@@ -6,6 +6,14 @@ export const DEFAULT_SETTINGS: GameSettings = {
   extras: false,
 };
 
+/** Eine Bestenliste je Spielart, `id` wie bei `recordKey`. */
+export const CHORALE_VARIANTS = [
+  { id: "auswahl", label: "Auswahl" },
+  { id: "eintippen", label: "Eintippen" },
+  { id: "auswahl-extra", label: "Auswahl mit Weihnachtsliedern" },
+  { id: "eintippen-extra", label: "Eintippen mit Weihnachtsliedern" },
+] as const;
+
 /** Eigener Rekord je Modus, mit und ohne Zusatzlieder. */
 export type Records = Record<string, number>;
 

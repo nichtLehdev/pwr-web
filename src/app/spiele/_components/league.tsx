@@ -5,7 +5,8 @@ import { ArrowDown, ArrowUp, Check, Target, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 import { MIN_GROUP_FOR_MOVEMENT, MOVE_COUNT, tierName } from "../_lib/leagues";
-import { ProfileAvatar, useProfiles } from "./profiles";
+import { PlayerName, usePlayerCard } from "./player-card";
+import { useProfiles } from "./profiles";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -30,7 +31,15 @@ type Member = NonNullable<
   ReturnType<typeof useStanding>["standing"]
 >["members"][number];
 
-function MemberRow({ member, place }: { member: Member; place: number }) {
+function MemberRow({
+  member,
+  place,
+  onOpen,
+}: {
+  member: Member;
+  place: number;
+  onOpen: ((member: Member) => void) | null;
+}) {
   return (
     <li
       className={cn(
@@ -42,11 +51,7 @@ function MemberRow({ member, place }: { member: Member; place: number }) {
       <span className="w-6 text-right font-extrabold tabular-nums">
         {place}
       </span>
-      <ProfileAvatar profile={member} className="h-9 w-9" />
-      <span className="min-w-0 flex-1 truncate font-bold">
-        {member.name}
-        {member.isMe && <span className="sr-only"> (du)</span>}
-      </span>
+      <PlayerName player={member} onOpen={onOpen && (() => onOpen(member))} />
       {member.move === 1 && (
         <ArrowUp className="h-4 w-4 shrink-0" aria-label="steigt auf" />
       )}
@@ -66,6 +71,7 @@ function MemberRow({ member, place }: { member: Member; place: number }) {
 /** Auf der Übersicht: Stufe, Platz und die Spitze der eigenen Gruppe. */
 export function LeagueCard() {
   const { active, status, standing } = useStanding();
+  const card = usePlayerCard("league");
 
   if (status === "loading") return null;
   if (status === "anon" || status === "skipped" || !active) {
@@ -119,15 +125,22 @@ export function LeagueCard() {
           </p>
           <ol className="flex flex-col">
             {top.map((member, index) => (
-              <MemberRow key={member.key} member={member} place={index + 1} />
+              <MemberRow
+                key={member.key}
+                member={member}
+                place={index + 1}
+                onOpen={card.open}
+              />
             ))}
             {meIndex >= top.length && (
               <MemberRow
                 member={standing.members[meIndex]!}
                 place={meIndex + 1}
+                onOpen={card.open}
               />
             )}
           </ol>
+          {card.sheet}
           <Link
             href="/spiele/liga"
             className="text-primary-ink dark:text-primary min-h-11 self-start py-3 font-bold"
@@ -147,6 +160,7 @@ export function LeagueCard() {
 /** Die ganze Gruppe mit Regeln und dem Ergebnis der Vorwoche. */
 export function LeagueTable() {
   const { active, standing, loading } = useStanding();
+  const card = usePlayerCard("league");
   if (!active) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-3 pt-8 text-center">
@@ -197,7 +211,12 @@ export function LeagueTable() {
       {standing.joined ? (
         <ol className="flex flex-col">
           {standing.members.map((member, index) => (
-            <MemberRow key={member.key} member={member} place={index + 1} />
+            <MemberRow
+              key={member.key}
+              member={member}
+              place={index + 1}
+              onOpen={card.open}
+            />
           ))}
         </ol>
       ) : (
@@ -212,6 +231,7 @@ export function LeagueTable() {
         XP gibt es für jede Runde, für neue Stufen und das Tagestraining am
         meisten.
       </p>
+      {card.sheet}
     </div>
   );
 }

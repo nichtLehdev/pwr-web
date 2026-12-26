@@ -8,7 +8,8 @@ import { api } from "@/trpc/react";
 import { GAME_FOCUS_RING } from "../_lib/focus-ring";
 import { ResultField } from "./game-kit";
 import { GameDock } from "./game-shell-context";
-import { ProfileAvatar, useProfiles } from "./profiles";
+import { PlayerName, usePlayerCard } from "./player-card";
+import { useProfiles } from "./profiles";
 
 type Game = "noten-lesen" | "griffe" | "rhythmus" | "choraele";
 
@@ -34,32 +35,32 @@ function BoardList({
   entries: readonly BoardEntry[];
   unit?: string;
 }) {
+  const card = usePlayerCard("board");
   return (
-    <ol className="flex flex-col">
-      {entries.map((entry, index) => (
-        <li
-          key={entry.key}
-          className={cn(
-            "flex items-center gap-3 px-3 py-2",
-            entry.isMe &&
-              "on-orange bg-primary text-ink rounded-[var(--spiel-corner,1rem)]",
-          )}
-        >
-          <span className="w-6 text-right font-extrabold tabular-nums">
-            {index + 1}
-          </span>
-          <ProfileAvatar profile={entry} className="h-9 w-9" />
-          <span className="min-w-0 flex-1 truncate font-bold">
-            {entry.name}
-            {entry.isMe && <span className="sr-only"> (du)</span>}
-          </span>
-          <span className="font-extrabold tabular-nums">
-            {entry.score}
-            {unit && <span className="text-xs font-bold"> {unit}</span>}
-          </span>
-        </li>
-      ))}
-    </ol>
+    <>
+      <ol className="flex flex-col">
+        {entries.map((entry, index) => (
+          <li
+            key={entry.key}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2",
+              entry.isMe &&
+                "on-orange bg-primary text-ink rounded-[var(--spiel-corner,1rem)]",
+            )}
+          >
+            <span className="w-6 text-right font-extrabold tabular-nums">
+              {index + 1}
+            </span>
+            <PlayerName player={entry} onOpen={card.open} />
+            <span className="font-extrabold tabular-nums">
+              {entry.score}
+              {unit && <span className="text-xs font-bold"> {unit}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {card.sheet}
+    </>
   );
 }
 

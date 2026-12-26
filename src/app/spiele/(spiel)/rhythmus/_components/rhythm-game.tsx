@@ -83,6 +83,7 @@ import {
   type RhythmVariant,
 } from "../_lib/replay";
 import { activeProfileId } from "../../../_lib/profiles/scope";
+import { rhythmVariantLabel } from "../../../_lib/board-labels";
 import {
   LeaderboardView,
   RANKED_MUTATION,
@@ -642,7 +643,7 @@ export function RhythmGame() {
           game="rhythmus"
           variants={RHYTHM_VARIANTS.map((id) => ({
             id,
-            label: `${id.startsWith("band") ? "Notenband" : "Nachspielen"}, ${id.endsWith("hold") ? "Halten" : "Tippen"}`,
+            label: rhythmVariantLabel(id),
           }))}
           variant={`${prefs.mode}:${prefs.input}`}
           onVariant={(id) => {

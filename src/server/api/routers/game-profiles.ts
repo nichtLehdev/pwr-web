@@ -11,6 +11,8 @@ import {
   mergeProgress,
   type ProgressValue,
 } from "@/app/spiele/_lib/profiles/progress-merge";
+import { playerCard } from "@/server/games/player-card";
+import { streakOf, streakWindowStart } from "@/server/games/streak";
 import type { Prisma } from "~/generated/prisma/client";
 import { berlinParts } from "@/lib/berlin-time";
 
@@ -18,9 +20,6 @@ function berlinDay(date: Date): string {
   const { year, month, day } = berlinParts(date);
   return `${year}-${month}-${day}`;
 }
-
-const STREAK_WINDOW_DAYS = 120;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Fortschritt aller Spiele eines Kindes passt locker hinein. */
 const MAX_PROGRESS_BYTES = 128 * 1024;
@@ -149,26 +148,36 @@ export const gameProfilesRouter = createTRPCRouter({
         where: {
           userId: ctx.session.user.id,
           profileId: input.id,
-          createdAt: {
-            gte: new Date(Date.now() - STREAK_WINDOW_DAYS * DAY_MS),
-          },
+          createdAt: { gte: streakWindowStart(new Date()) },
         },
         select: { createdAt: true, xp: true },
       });
       const now = new Date();
       const today = berlinDay(now);
-      const days = new Set(rows.map((r) => berlinDay(r.createdAt)));
       const xpToday = rows
         .filter((r) => berlinDay(r.createdAt) === today)
         .reduce((sum, r) => sum + r.xp, 0);
-      // Heute darf noch fehlen, gestern nicht.
-      let offset = days.has(today) ? 0 : 1;
-      let streak = 0;
-      while (days.has(berlinDay(new Date(now.getTime() - offset * DAY_MS)))) {
-        streak++;
-        offset++;
-      }
+      const streak = streakOf(
+        rows.map((r) => r.createdAt),
+        now,
+      );
       return { xpToday, streak };
+    }),
+
+  /** Öffentliche Karte hinter einem Eintrag in Liga oder Bestenliste, nur für Angemeldete. */
+  card: protectedProcedure
+    .input(
+      z.object({ source: z.enum(["league", "board"]), key: z.string().uuid() }),
+    )
+    .query(async ({ ctx, input }) => {
+      const card = await playerCard(
+        ctx.db,
+        ctx.session.user.id,
+        input.source,
+        input.key,
+      );
+      if (!card) throw new TRPCError({ code: "NOT_FOUND" });
+      return card;
     }),
 
   /** Gleicht in beide Richtungen ab: Der Server führt zusammen und schickt das Ergebnis zurück. */
