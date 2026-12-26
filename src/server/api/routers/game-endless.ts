@@ -1,6 +1,5 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { PERMISSIONS } from "@/lib/permissions";
 import {
   ENDLESS_GAMES,
   endlessBoard,
@@ -10,7 +9,6 @@ import {
   startRhythmRun,
 } from "@/server/games/endless";
 import { reportChorales, startChoraleRun } from "@/server/games/chorales";
-import { permissionProcedure } from "../middleware/permissions";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 
 const gameSchema = z.enum(ENDLESS_GAMES);
@@ -162,16 +160,5 @@ export const gameEndlessRouter = createTRPCRouter({
         profileId = owned ? input.profileId : null;
       }
       return endlessBoard(ctx.db, profileId, input.game, input.variant);
-    }),
-
-  /** Moderation: Ein Bestwert verschwindet aus der Liste. */
-  hide: permissionProcedure(PERMISSIONS.USERS_MANAGE)
-    .input(z.object({ entryId: z.string().uuid() }))
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db.gameEndlessBest.update({
-        where: { id: input.entryId },
-        data: { hidden: true },
-      });
-      return { hidden: true };
     }),
 });

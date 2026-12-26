@@ -38,7 +38,7 @@ export type EndlessDb = Pick<
 
 /** Länger offen bleibt kein echter Lauf; danach räumt der nächste Start auf. */
 const STALE_MS = 30 * 60 * 1000;
-const BOARD_SIZE = 20;
+export const BOARD_SIZE = 20;
 
 export const ENDLESS_GAMES = [
   "noten-lesen",
@@ -270,7 +270,8 @@ export async function finishRun(
               score,
               replay,
             },
-            update: { score, replay, achievedAt: new Date(), hidden: false },
+            // `hidden` bleibt: Ausgeblendetes holt nur die Moderation zurück.
+            update: { score, replay, achievedAt: new Date() },
           }),
         ]
       : []),

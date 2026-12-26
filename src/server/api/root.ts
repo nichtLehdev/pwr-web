@@ -30,6 +30,7 @@ import { gamesRouter } from "./routers/games";
 import { gameProfilesRouter } from "./routers/game-profiles";
 import { gameLeaguesRouter } from "./routers/game-leagues";
 import { gameEndlessRouter } from "./routers/game-endless";
+import { gameModerationRouter } from "./routers/game-moderation";
 import { customFieldTemplatesRouter } from "./routers/custom-field-templates";
 import { maintenanceRouter } from "./routers/maintenance";
 import { oauthConnectionsRouter } from "./routers/oauth-connections";
@@ -69,6 +70,7 @@ export const appRouter = createTRPCRouter({
   gameProfiles: gameProfilesRouter,
   gameLeagues: gameLeaguesRouter,
   gameEndless: gameEndlessRouter,
+  gameModeration: gameModerationRouter,
   customFieldTemplates: customFieldTemplatesRouter,
   oauthConnections: oauthConnectionsRouter,
   reviewChanges: reviewChangesRouter,
