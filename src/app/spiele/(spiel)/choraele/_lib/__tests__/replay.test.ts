@@ -35,6 +35,12 @@ describe("buildQueue", () => {
     for (const { id } of CHORALE_VARIANTS)
       expect(variantSettings(id)).not.toBeNull();
     expect(variantSettings("quatsch")).toBeNull();
+    expect(variantSettings("auswahl-extra-gehoer")).toEqual({
+      mode: "auswahl",
+      extras: true,
+      byEar: true,
+    });
+    expect(new Set(CHORALE_VARIANTS.map((v) => v.id)).size).toBe(8);
   });
 });
 

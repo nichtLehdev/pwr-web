@@ -4,6 +4,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   mode: "auswahl",
   clef: "treble",
   extras: false,
+  byEar: false,
 };
 
 /** Eine Bestenliste je Spielart, `id` wie bei `recordKey`. */
@@ -12,15 +13,25 @@ export const CHORALE_VARIANTS = [
   { id: "eintippen", label: "Eintippen" },
   { id: "auswahl-extra", label: "Auswahl mit Weihnachtsliedern" },
   { id: "eintippen-extra", label: "Eintippen mit Weihnachtsliedern" },
+  { id: "auswahl-gehoer", label: "Nach Gehör: Auswahl" },
+  { id: "eintippen-gehoer", label: "Nach Gehör: Eintippen" },
+  {
+    id: "auswahl-extra-gehoer",
+    label: "Nach Gehör: Auswahl mit Weihnachtsliedern",
+  },
+  {
+    id: "eintippen-extra-gehoer",
+    label: "Nach Gehör: Eintippen mit Weihnachtsliedern",
+  },
 ] as const;
 
-/** Eigener Rekord je Modus, mit und ohne Zusatzlieder. */
+/** Eigener Rekord je Modus, mit und ohne Zusatzlieder, nach Noten oder Gehör. */
 export type Records = Record<string, number>;
 
 export function recordKey(
-  settings: Pick<GameSettings, "mode" | "extras">,
+  settings: Pick<GameSettings, "mode" | "extras" | "byEar">,
 ): string {
-  return settings.extras ? `${settings.mode}-extra` : settings.mode;
+  return `${settings.mode}${settings.extras ? "-extra" : ""}${settings.byEar ? "-gehoer" : ""}`;
 }
 
 /** Liest gespeicherte Werte vorsichtig; Unbekanntes fällt auf den Standard zurück. */
@@ -39,6 +50,7 @@ export function readStored(stored: Record<string, unknown>): {
       mode: stored.mode === "eintippen" ? "eintippen" : "auswahl",
       clef: stored.clef === "bass" ? "bass" : "treble",
       extras: stored.extras === true,
+      byEar: stored.byEar === true,
     },
     records,
   };

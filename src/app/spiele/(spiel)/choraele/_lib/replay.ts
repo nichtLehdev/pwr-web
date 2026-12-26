@@ -17,15 +17,14 @@ import type { Chorale, GameMode, GameSettings } from "./types";
  * Choräle-Bestenliste: Das Gerät schickt, was geraten wurde. Der Server kennt aus dem
  * Startwert dieselben Lieder und zählt die Punkte selbst.
  */
-type RankedSettings = Pick<GameSettings, "mode" | "extras">;
+type RankedSettings = Pick<GameSettings, "mode" | "extras" | "byEar">;
 
 export function variantSettings(variant: string): RankedSettings | null {
-  const all: RankedSettings[] = [
-    { mode: "auswahl", extras: false },
-    { mode: "auswahl", extras: true },
-    { mode: "eintippen", extras: false },
-    { mode: "eintippen", extras: true },
-  ];
+  const all = (["auswahl", "eintippen"] as const).flatMap((mode) =>
+    [false, true].flatMap((extras) =>
+      [false, true].map((byEar) => ({ mode, extras, byEar })),
+    ),
+  );
   return all.find((settings) => recordKey(settings) === variant) ?? null;
 }
 
@@ -35,7 +34,10 @@ export type SongPlay = {
   bonus: string | null;
 };
 
-export function buildQueue(settings: RankedSettings, seed: number): Chorale[] {
+export function buildQueue(
+  settings: Pick<RankedSettings, "mode" | "extras">,
+  seed: number,
+): Chorale[] {
   return shuffle(songPool(settings.extras), seededRng(seed)).slice(
     0,
     settings.mode === "eintippen" ? TYPING_ROUND : undefined,

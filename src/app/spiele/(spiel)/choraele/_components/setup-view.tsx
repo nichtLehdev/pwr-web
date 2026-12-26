@@ -101,9 +101,9 @@ export function SetupView({
           Choräle-Raten
         </h2>
         <p className="text-dark dark:text-night-muted mx-auto mt-2 max-w-xl text-sm md:text-base">
-          Du siehst die ersten Takte einer Melodie. Welcher Choral ist das? Je
-          weniger Takte du brauchst, desto mehr Punkte bekommst du. Wer Name und
-          EG-Nummer kennt, bekommt einen Bonus.
+          Du siehst oder hörst die ersten Takte einer Melodie. Welcher Choral
+          ist das? Je weniger Takte du brauchst, desto mehr Punkte bekommst du.
+          Wer Name und EG-Nummer kennt, bekommt einen Bonus.
         </p>
       </div>
 
@@ -119,6 +119,21 @@ export function SetupView({
           hint={`${TYPING_ROUND} Choräle, Name oder EG-Nummer eingeben`}
           selected={settings.mode === "eintippen"}
           onSelect={() => onChange({ ...settings, mode: "eintippen" })}
+        />
+      </Group>
+
+      <Group title="Melodie">
+        <ChoiceCard
+          title="Noten sehen"
+          hint="Du liest die ersten Takte"
+          selected={!settings.byEar}
+          onSelect={() => onChange({ ...settings, byEar: false })}
+        />
+        <ChoiceCard
+          title="Nach Gehör"
+          hint="Du hörst die ersten Takte, ohne Noten"
+          selected={settings.byEar}
+          onSelect={() => onChange({ ...settings, byEar: true })}
         />
       </Group>
 

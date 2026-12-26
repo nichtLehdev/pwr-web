@@ -16,11 +16,14 @@ export function useMelodyPlayer() {
   const outputRef = useRef<GainNode | null>(null);
   const timerRef = useRef<number | null>(null);
   const frameRef = useRef(0);
+  /** Zählt jeden Start und Stopp; ein überholter Start darf nicht mehr klingen. */
+  const turnRef = useRef(0);
   const [playing, setPlaying] = useState(false);
   /** Stelle der gerade klingenden Note. */
   const [activeNote, setActiveNote] = useState<number | null>(null);
 
   const stop = useCallback(() => {
+    turnRef.current++;
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = null;
     cancelAnimationFrame(frameRef.current);
@@ -31,12 +34,21 @@ export function useMelodyPlayer() {
     setPlaying(false);
   }, []);
 
+  /** Direkt im Tippen aufrufen: Nach dem Warten aufs Netz gäbe Safari den Ton nicht mehr frei. */
+  const unlock = useCallback(() => {
+    if (typeof window.AudioContext === "undefined") return;
+    const ctx = (contextRef.current ??= new AudioContext());
+    if (ctx.state === "suspended") void ctx.resume();
+  }, []);
+
   const play = useCallback(
     async (tones: Tone[], octaveDown = false) => {
       stop();
       if (typeof window.AudioContext === "undefined") return;
       const ctx = (contextRef.current ??= new AudioContext());
+      const turn = turnRef.current;
       if (ctx.state === "suspended") await ctx.resume();
+      if (turn !== turnRef.current) return;
 
       const output = ctx.createGain();
       output.gain.value = OUTPUT_GAIN * gainForVolume(loadVolume());
@@ -106,5 +118,5 @@ export function useMelodyPlayer() {
     [],
   );
 
-  return { playing, activeNote, play, stop };
+  return { playing, activeNote, play, stop, unlock };
 }

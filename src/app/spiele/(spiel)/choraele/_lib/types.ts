@@ -54,4 +54,6 @@ export type GameSettings = {
   clef: Clef;
   /** Weihnachtslieder ohne EG-Nummer dazunehmen. */
   extras: boolean;
+  /** Melodie hören statt Noten sehen. */
+  byEar: boolean;
 };
