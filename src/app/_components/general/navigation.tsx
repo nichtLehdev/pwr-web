@@ -1,12 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { signOut, useSession } from "@/lib/auth";
 import { api } from "@/trpc/react";
+import { berlinDate } from "@/lib/berlin-time";
 import { usePermissions } from "@/lib/use-permissions";
 import ThemeToggle from "./theme-toggle";
 import NotificationBell from "./notification-bell";
@@ -60,6 +61,20 @@ function NewBadge({ className = "" }: { className?: string }) {
   );
 }
 
+/** Letzter Tag mit Neu-Schild an den Spielen: 31. Januar 2027. */
+const GAMES_NEW_UNTIL = berlinDate(2027, 2, 1).getTime();
+
+const noSubscribe = () => () => undefined;
+
+// Erst im Browser auswerten: Statische Seiten würden sonst das Build-Datum einfrieren.
+function useGamesAreNew() {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => Date.now() < GAMES_NEW_UNTIL,
+    () => false,
+  );
+}
+
 export default function Navigation() {
   const pathname = usePathname();
   const { bannerHeight } = useBanner();
@@ -81,6 +96,7 @@ export default function Navigation() {
   });
 
   const { hasDashboardAccess } = usePermissions();
+  const gamesAreNew = useGamesAreNew();
 
   useEffect(() => {
     const checkDarkMode = () => {
@@ -170,7 +186,7 @@ export default function Navigation() {
         { href: "/materialien/literatur", label: "Literatur & CDs" },
       ],
     },
-    { href: "/spiele", label: "Spiele", isNew: true },
+    { href: "/spiele", label: "Spiele", isNew: gamesAreNew },
     {
       href: "/ueber-uns",
       label: "Über uns",
