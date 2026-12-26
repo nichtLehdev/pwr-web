@@ -114,9 +114,9 @@ export const GAMES: readonly GameDefinition[] = [
     title: "Choräle-Raten",
     cardTitle: "Choräle-Raten",
     cardDescription:
-      "Erkenne den Choral an den ersten Takten der Melodie, mit Bonus für Name und EG-Nummer",
+      "Erkenne den Choral an den ersten Takten, nach Noten oder nach Gehör, mit Bonus für Name und EG-Nummer",
     metaDescription:
-      "Choräle-Raten: Die ersten Takte einer Melodie in Noten sehen und Name oder EG-Nummer erkennen, zur Auswahl oder zum Eintippen.",
+      "Choräle-Raten: Die ersten Takte einer Melodie sehen oder hören und Name oder EG-Nummer erkennen, zur Auswahl oder zum Eintippen.",
     searchKeywords: [
       "choräle",
       "choral",
@@ -124,6 +124,7 @@ export const GAMES: readonly GameDefinition[] = [
       "gesangbuch",
       "eg",
       "melodie",
+      "gehörbildung",
       "weihnachtslieder",
       "quiz",
     ],

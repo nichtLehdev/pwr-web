@@ -97,12 +97,20 @@ describe("Gespeichertes", () => {
     expect(
       readStored({ mode: 5, records: { auswahl: "x", eintippen: 40 } }),
     ).toEqual({
-      settings: { mode: "auswahl", clef: "treble", extras: false },
+      settings: {
+        mode: "auswahl",
+        clef: "treble",
+        extras: false,
+        byEar: false,
+      },
       records: { eintippen: 40 },
     });
   });
 
-  it("trennt Rekorde mit und ohne Zusatzlieder", () => {
-    expect(recordKey({ mode: "auswahl", extras: true })).toBe("auswahl-extra");
+  it("trennt Rekorde nach Zusatzliedern und Gehör", () => {
+    const key = (extras: boolean, byEar: boolean) =>
+      recordKey({ mode: "auswahl", extras, byEar });
+    expect(key(true, false)).toBe("auswahl-extra");
+    expect(key(false, true)).toBe("auswahl-gehoer");
   });
 });

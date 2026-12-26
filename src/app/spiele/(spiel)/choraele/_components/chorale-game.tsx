@@ -13,7 +13,7 @@ import { Button } from "@/app/_components/ui/button";
 import { Input } from "@/app/_components/ui/input";
 import { cn } from "@/lib/utils";
 import { GameBarSlot, GameDock } from "../../../_components/game-shell-context";
-import { useGameSounds } from "../../../_components/game-kit";
+import { SoundToggle, useGameSounds } from "../../../_components/game-kit";
 import { spawnBurst } from "../../../_components/note-burst";
 import {
   LeaderboardView,
@@ -53,6 +53,7 @@ import {
 import type { Chorale, GameSettings } from "../_lib/types";
 import { AnswerGrid } from "./answer-grid";
 import { CountUp } from "./count-up";
+import { ListenPanel } from "./listen-panel";
 import { MelodyStaffLoader } from "./melody-staff-loader";
 import { ResultView, type PlayedSong } from "./result-view";
 import { SetupView } from "./setup-view";
@@ -195,7 +196,16 @@ export function ChoraleGame() {
     else if (typing) inputRef.current?.focus();
   }, [phase, stage, songId, typing]);
 
+  /** Nur nach Gehör: der Anfang erklingt von selbst. */
+  const playOpening = (opening: Chorale, count: number) => {
+    void player.play(
+      toneSequence(opening, openingBars(opening, count)),
+      settings.clef === "bass",
+    );
+  };
+
   const start = async () => {
+    if (settings.byEar) player.unlock();
     const seed = await ranked.begin(recordKey(settings));
     const songs = buildQueue(settings, seed);
     playRef.current = { guesses: [], bonus: null };
@@ -207,6 +217,7 @@ export function ChoraleGame() {
     setQuestion(newQuestion(songs[0]!, pool, settings, 0));
     startedAt.current = Date.now();
     setPhase("play");
+    if (settings.byEar) playOpening(songs[0]!, OPENING_BARS);
   };
 
   const goToSetup = () => {
@@ -218,6 +229,7 @@ export function ChoraleGame() {
 
   /** Notenwolke und Klang zu einer Antwort. */
   const react = (right: boolean, element: HTMLElement | null) => {
+    player.stop();
     if (!right) {
       sounds.wrong();
       // Klasse kurz abnehmen, damit das Feld bei jedem Fehlversuch neu schüttelt.
@@ -256,6 +268,7 @@ export function ChoraleGame() {
 
   /** Lied abschließen: Auflösung zeigen und Punkte verbuchen. */
   const solve = (base: Question, change: Partial<Question>) => {
+    player.stop();
     const done: Question = {
       ...base,
       ...change,
@@ -378,6 +391,7 @@ export function ChoraleGame() {
         reached: played.filter((entry) => entry.correct).length,
         mode: settings.mode,
         extras: settings.extras,
+        byEar: settings.byEar,
         clef: settings.clef,
         correct: played.filter((entry) => entry.correct).length,
         total: played.length,
@@ -402,9 +416,11 @@ export function ChoraleGame() {
       finish();
       return;
     }
+    const upcoming = queue[played.length]!;
+    if (settings.byEar) playOpening(upcoming, OPENING_BARS);
     setQuestion(
       newQuestion(
-        queue[played.length]!,
+        upcoming,
         pool,
         settings,
         progress.step,
@@ -486,6 +502,7 @@ export function ChoraleGame() {
   return (
     <div className={frame} ref={playAreaRef}>
       <GameBarSlot>
+        {settings.byEar && <SoundToggle />}
         <div className="text-ink dark:text-night-text flex items-center gap-2 text-xs font-bold tabular-nums sm:gap-3 sm:text-sm">
           {typing ? (
             <span>
@@ -555,15 +572,27 @@ export function ChoraleGame() {
         )}
       </div>
 
-      <MelodyStaffLoader
-        songId={song.id}
-        activeNote={player.activeNote}
-        bars={bars}
-        musicKey={song.key}
-        time={song.time}
-        clef={settings.clef}
-        complete={solved}
-      />
+      {settings.byEar && !solved ? (
+        <ListenPanel
+          playing={player.playing}
+          bars={question.shownBars}
+          onToggle={() =>
+            player.playing
+              ? player.stop()
+              : playOpening(song, question.shownBars)
+          }
+        />
+      ) : (
+        <MelodyStaffLoader
+          songId={song.id}
+          activeNote={player.activeNote}
+          bars={bars}
+          musicKey={song.key}
+          time={song.time}
+          clef={settings.clef}
+          complete={solved}
+        />
+      )}
 
       {question.stage === "guess" && (
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -591,6 +620,7 @@ export function ChoraleGame() {
             }
             onClick={() => {
               setQuestion({ ...question, shownBars: question.shownBars + 1 });
+              if (settings.byEar) playOpening(song, question.shownBars + 1);
               inputRef.current?.focus();
             }}
           >
