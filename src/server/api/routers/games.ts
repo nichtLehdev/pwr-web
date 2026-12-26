@@ -63,8 +63,6 @@ async function xpForResult(
   profileId: string | null,
   r: ResultInput,
 ): Promise<number> {
-  // Choräle-Raten ist nur zum Spaß und zählt nicht für Ligen und Wochenaufgaben.
-  if (r.gameId === "choraele") return 0;
   const kind = kindOf(r);
   const percent = percentOf(r);
   const owner = { userId, profileId, game: r.gameId };

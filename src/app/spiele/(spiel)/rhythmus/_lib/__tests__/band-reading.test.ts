@@ -2,7 +2,7 @@ import { describe, expect, it } from "@jest/globals";
 import { parseCell } from "../../../../_lib/rhythm/generator";
 import { LEVELS, levelById } from "../../../../_lib/rhythm/levels";
 import { barKey, barTicks, sumTicks } from "../../../../_lib/rhythm/ticks";
-import { seededRng } from "../replay";
+import { seededRng } from "../../../../_lib/seeded-rng";
 import { BAND_BARS, bandBpmFor, createBandBars } from "../session-script";
 
 describe("Notenband levels", () => {

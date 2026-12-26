@@ -10,7 +10,7 @@ import { ResultField } from "./game-kit";
 import { GameDock } from "./game-shell-context";
 import { ProfileAvatar, useProfiles } from "./profiles";
 
-type Game = "noten-lesen" | "griffe" | "rhythmus";
+type Game = "noten-lesen" | "griffe" | "rhythmus" | "choraele";
 
 export type RankedOutcome =
   | { status: "finished"; score: number; best: number; isBest: boolean }
@@ -18,6 +18,101 @@ export type RankedOutcome =
   | { status: "checking" }
   /** Ohne Profil oder Netz: gespielt, aber nicht in der Liste. */
   | { status: "unranked"; score: number; reason: string };
+
+type BoardEntry = {
+  key: string;
+  name: string;
+  color: string;
+  score: number;
+  isMe: boolean;
+};
+
+function BoardList({
+  entries,
+  unit,
+}: {
+  entries: readonly BoardEntry[];
+  unit?: string;
+}) {
+  return (
+    <ol className="flex flex-col">
+      {entries.map((entry, index) => (
+        <li
+          key={entry.key}
+          className={cn(
+            "flex items-center gap-3 px-3 py-2",
+            entry.isMe &&
+              "on-orange bg-primary text-ink rounded-[var(--spiel-corner,1rem)]",
+          )}
+        >
+          <span className="w-6 text-right font-extrabold tabular-nums">
+            {index + 1}
+          </span>
+          <ProfileAvatar profile={entry} className="h-9 w-9" />
+          <span className="min-w-0 flex-1 truncate font-bold">
+            {entry.name}
+            {entry.isMe && <span className="sr-only"> (du)</span>}
+          </span>
+          <span className="font-extrabold tabular-nums">
+            {entry.score}
+            {unit && <span className="text-xs font-bold"> {unit}</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Die Liste nach einem Lauf; veraltet, sobald der neue Wert gespeichert ist. */
+function useBoardAfterRun(
+  game: Game,
+  variant: string,
+  status: RankedOutcome["status"],
+) {
+  const { active } = useProfiles();
+  const board = api.gameEndless.board.useQuery(
+    { game, variant, profileId: active?.id ?? null },
+    { enabled: status !== "checking" },
+  );
+  const utils = api.useUtils();
+  useEffect(() => {
+    if (status !== "checking") void utils.gameEndless.board.invalidate();
+  }, [status, utils]);
+  return board;
+}
+
+/** Platz und Spitze der Liste für Spiele mit eigener Ergebnisseite. */
+export function RankedSummary({
+  game,
+  variant,
+  outcome,
+  unit,
+}: {
+  game: Game;
+  variant: string;
+  outcome: RankedOutcome;
+  unit: string;
+}) {
+  const board = useBoardAfterRun(game, variant, outcome.status);
+  const rank = board.data?.myRank;
+  return (
+    <section aria-label="Bestenliste" className="flex flex-col gap-2">
+      <p
+        role="status"
+        className="text-ink dark:text-night-text text-center font-bold"
+      >
+        {outcome.status === "checking"
+          ? "Der Server zählt nach …"
+          : outcome.status === "finished"
+            ? `${outcome.isBest ? "Neuer Bestwert" : `Dein Bestwert: ${outcome.best}`}${rank ? `, Platz ${rank}` : ""}.`
+            : outcome.reason}
+      </p>
+      {board.data && board.data.entries.length > 0 && (
+        <BoardList entries={board.data.entries.slice(0, 5)} unit={unit} />
+      )}
+    </section>
+  );
+}
 
 /** Ergebnis eines Bestenlisten-Laufs mit der Spitze der Liste. */
 export function RankedResult({
@@ -35,17 +130,7 @@ export function RankedResult({
   onAgain: () => void;
   onContinue: () => void;
 }) {
-  const { active } = useProfiles();
-  const board = api.gameEndless.board.useQuery(
-    { game, variant, profileId: active?.id ?? null },
-    { enabled: outcome.status !== "checking" },
-  );
-  const utils = api.useUtils();
-  // Die Liste vom Start ist veraltet, sobald der neue Wert gespeichert ist.
-  useEffect(() => {
-    if (outcome.status !== "checking")
-      void utils.gameEndless.board.invalidate();
-  }, [outcome.status, utils]);
+  const board = useBoardAfterRun(game, variant, outcome.status);
   return (
     <div className="flex flex-col gap-4 pb-2">
       {outcome.status === "finished" ? (
@@ -87,27 +172,7 @@ export function RankedResult({
         </p>
       ) : null}
       {board.data && board.data.entries.length > 0 && (
-        <ol className="flex flex-col">
-          {board.data.entries.slice(0, 10).map((entry, index) => (
-            <li
-              key={entry.key}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2",
-                entry.isMe &&
-                  "on-orange bg-primary text-ink rounded-[var(--spiel-corner,1rem)]",
-              )}
-            >
-              <span className="w-6 text-right font-extrabold tabular-nums">
-                {index + 1}
-              </span>
-              <ProfileAvatar profile={entry} className="h-9 w-9" />
-              <span className="min-w-0 flex-1 truncate font-bold">
-                {entry.name}
-              </span>
-              <span className="font-extrabold tabular-nums">{entry.score}</span>
-            </li>
-          ))}
-        </ol>
+        <BoardList entries={board.data.entries.slice(0, 10)} />
       )}
       <GameDock>
         <div className="flex gap-2">
@@ -196,30 +261,7 @@ export function LeaderboardView({
           Lädt …
         </p>
       ) : board.data && board.data.entries.length > 0 ? (
-        <ol className="flex flex-col">
-          {board.data.entries.map((entry, index) => (
-            <li
-              key={entry.key}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2",
-                entry.isMe &&
-                  "on-orange bg-primary text-ink rounded-[var(--spiel-corner,1rem)]",
-              )}
-            >
-              <span className="w-6 text-right font-extrabold tabular-nums">
-                {index + 1}
-              </span>
-              <ProfileAvatar profile={entry} className="h-9 w-9" />
-              <span className="min-w-0 flex-1 truncate font-bold">
-                {entry.name}
-                {entry.isMe && <span className="sr-only"> (du)</span>}
-              </span>
-              <span className="font-extrabold tabular-nums">
-                {entry.score} <span className="text-xs font-bold">{unit}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <BoardList entries={board.data.entries} unit={unit} />
       ) : (
         <p className="text-ink dark:text-night-text py-6 text-center text-lg">
           Hier hat noch niemand gespielt.
@@ -260,6 +302,9 @@ export function LeaderboardView({
     </div>
   );
 }
+
+/** Ohne Netz gleich scheitern statt warten, damit die Runde auf dem Gerät startet. */
+export const RANKED_MUTATION = { networkMode: "always" } as const;
 
 export const UNRANKED_NO_PROFILE =
   "Ohne Profil zählt dieser Lauf nicht für die Bestenliste.";

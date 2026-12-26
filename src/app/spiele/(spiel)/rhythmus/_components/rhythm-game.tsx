@@ -85,6 +85,7 @@ import {
 import { activeProfileId } from "../../../_lib/profiles/scope";
 import {
   LeaderboardView,
+  RANKED_MUTATION,
   RankedResult,
   UNRANKED_PAUSED,
   UnrankedNotice,
@@ -184,8 +185,10 @@ export function RhythmGame() {
   );
   /** Warum ein Endlos-Lauf nicht in die Liste kommt; `null`, wenn er zählt. */
   const [unranked, setUnranked] = useState<string | null>(null);
-  const startRhythmRun = api.gameEndless.startRhythm.useMutation();
-  const reportRhythm = api.gameEndless.reportRhythm.useMutation();
+  const startRhythmRun =
+    api.gameEndless.startRhythm.useMutation(RANKED_MUTATION);
+  const reportRhythm =
+    api.gameEndless.reportRhythm.useMutation(RANKED_MUTATION);
   const reportRef = useRef(reportRhythm.mutateAsync);
   useEffect(() => {
     reportRef.current = reportRhythm.mutateAsync;

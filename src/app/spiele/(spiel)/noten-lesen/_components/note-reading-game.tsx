@@ -40,6 +40,7 @@ import {
 import { activeProfileId } from "../../../_lib/profiles/scope";
 import {
   LeaderboardView,
+  RANKED_MUTATION,
   RankedResult,
   UNRANKED_NO_PROFILE,
   UnrankedNotice,
@@ -257,8 +258,8 @@ export function NoteReadingGame() {
   } | null>(null);
   const shownAtRef = useRef(0);
   const finishRankedRef = useRef<() => Promise<void>>(async () => undefined);
-  const startRankedRun = api.gameEndless.start.useMutation();
-  const reportRanked = api.gameEndless.report.useMutation();
+  const startRankedRun = api.gameEndless.start.useMutation(RANKED_MUTATION);
+  const reportRanked = api.gameEndless.report.useMutation(RANKED_MUTATION);
   const [freeOpen, setFreeOpen] = useState(false);
   /* Bleibt auch bei aktivem eigenem Set die zuletzt gewählte Preset-Stufe —
    * „Entfernen“ fällt genau dorthin zurück. */

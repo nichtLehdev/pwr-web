@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { BookOpen } from "lucide-react";
+import { BookOpen, Medal } from "lucide-react";
 import { Button } from "@/app/_components/ui/button";
 import { cn } from "@/lib/utils";
 import { SoundToggle } from "../../../_components/game-kit";
@@ -16,6 +16,8 @@ type Props = {
   records: Records;
   onChange: (settings: GameSettings) => void;
   onStart: () => void;
+  onOpenBoard: () => void;
+  starting: boolean;
 };
 
 function ChoiceCard({
@@ -76,7 +78,14 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function SetupView({ settings, records, onChange, onStart }: Props) {
+export function SetupView({
+  settings,
+  records,
+  onChange,
+  onStart,
+  onOpenBoard,
+  starting,
+}: Props) {
   const record = records[recordKey(settings)];
   return (
     <>
@@ -156,9 +165,20 @@ export function SetupView({ settings, records, onChange, onStart }: Props) {
         type="button"
         size="lg"
         className="spiel-action w-full"
+        disabled={starting}
         onClick={onStart}
       >
         Los geht&apos;s!
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="w-full gap-2"
+        onClick={onOpenBoard}
+      >
+        <Medal className="h-5 w-5" aria-hidden />
+        Bestenliste
       </Button>
     </>
   );

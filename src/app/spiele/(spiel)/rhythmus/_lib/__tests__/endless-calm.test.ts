@@ -9,7 +9,7 @@ import {
   EndlessPlan,
   endlessLevelAt,
 } from "../endless";
-import { seededRng } from "../replay";
+import { seededRng } from "../../../../_lib/seeded-rng";
 
 /** Anteil der Töne, die kürzer als eine Viertel sind. */
 function busyShare(figures: Figure[]): number {

@@ -44,6 +44,7 @@ import {
 import { activeProfileId } from "../../../_lib/profiles/scope";
 import {
   LeaderboardView,
+  RANKED_MUTATION,
   RankedResult,
   UNRANKED_NO_PROFILE,
   UnrankedNotice,
@@ -282,8 +283,8 @@ export function FingeringGame() {
   } | null>(null);
   const shownAtRef = useRef(0);
   const finishRankedRef = useRef<() => Promise<void>>(async () => undefined);
-  const startRankedRun = api.gameEndless.start.useMutation();
-  const reportRanked = api.gameEndless.report.useMutation();
+  const startRankedRun = api.gameEndless.start.useMutation(RANKED_MUTATION);
+  const reportRanked = api.gameEndless.report.useMutation(RANKED_MUTATION);
   const mode: GameModeId = lesson ? "quiz" : freeMode;
   const pathState = usePathState(GRIFFE_PATH, `griffe.${instrument}`);
   const [outcome, setOutcome] = useState<LessonOutcome | null>(null);
