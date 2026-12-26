@@ -3,7 +3,7 @@ import type { GameModeId } from "../../noten-lesen/_lib/types";
 export type { GameModeId };
 
 export type GriffeInstrumentId =
-  "trumpet_c" | "trumpet_bb" | "trombone" | "tuba";
+  "trumpet_c" | "trumpet_bb" | "horn_f" | "tenorhorn" | "trombone" | "tuba";
 
 export type GriffeDifficultyId = "beginner" | "intermediate" | "advanced";
 
@@ -43,12 +43,36 @@ export const GRIFFE_INSTRUMENTS: GriffeInstrumentConfig[] = [
       "Normale B‑Stimm‑Notation: geschriebener Ton wie auf der Stimme — klingend eine große Sekunde tiefer (z. B. geschriebenes F = Es).",
   },
   {
+    id: "horn_f",
+    label: "Horn in F",
+    shortLabel: "Hr. F",
+    inputKind: "valves3",
+    description:
+      "Griffe des F‑Horns, geschrieben in F: klingt eine Quinte tiefer. Für das B‑Horn gelten andere Griffe.",
+  },
+  {
+    id: "tenorhorn",
+    label: "Tenorhorn, Bariton, Euphonium",
+    shortLabel: "Tenorh.",
+    inputKind: "valves3",
+    description:
+      "Instrument in B mit drei Ventilen, klingend im Bassschlüssel notiert.",
+  },
+  {
     id: "trombone",
     label: "Posaune",
     shortLabel: "Pos.",
     inputKind: "slide",
     description:
       "Zugpositionen 1–7 (geschriebener Tenor-/Bassschlüssel wie üblich).",
+  },
+  {
+    id: "tuba",
+    label: "Tuba in B",
+    shortLabel: "Tuba B",
+    inputKind: "valves4",
+    description:
+      "B‑Tuba, klingend im Bassschlüssel notiert. Mit drei Ventilen greifst du 1+3 statt 4. Für F‑ und Es‑Tuba gelten andere Griffe.",
   },
 ];
 

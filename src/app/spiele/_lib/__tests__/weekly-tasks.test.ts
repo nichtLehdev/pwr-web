@@ -22,10 +22,11 @@ describe("weeklyTasks", () => {
     expect(keys.size).toBeGreaterThan(TASKS_PER_WEEK);
   });
 
-  it("never asks for fingerings an instrument does not have", () => {
+  it("asks for fingerings only on the instruments of the profile", () => {
     for (let i = 0; i < 50; i++) {
       for (const task of weeklyTasks(`p${i}`, week, ["horn", "tuba"])) {
-        expect(task.key.startsWith("instrument:griffe")).toBe(false);
+        if (!task.key.startsWith("instrument:griffe")) continue;
+        expect(["horn_f", "tuba"]).toContain(task.key.split(":")[2]);
       }
     }
   });

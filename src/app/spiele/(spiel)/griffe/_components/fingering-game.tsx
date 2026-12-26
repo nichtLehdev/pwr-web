@@ -1184,9 +1184,9 @@ export function FingeringGame() {
         }
         return;
       }
-      // Physische Zifferntasten (layout-unabhängig) für die Ventile 1–3.
-      const valve = { Digit1: 1, Digit2: 2, Digit3: 3 }[e.code];
-      if (valve !== undefined) {
+      // Physische Zifferntasten (layout-unabhängig) für die Ventile.
+      const valve = { Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4 }[e.code];
+      if (valve !== undefined && (valve < 4 || inputKind === "valves4")) {
         e.preventDefault();
         toggleValve(valve);
       }

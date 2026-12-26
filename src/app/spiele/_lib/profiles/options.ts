@@ -9,20 +9,20 @@ export const PROFILE_INSTRUMENTS = [
     noten: "trumpet_c",
     griffe: "trumpet_c",
   },
-  { id: "horn", label: "Horn", noten: "horn_f", griffe: null },
+  { id: "horn", label: "Horn", noten: "horn_f", griffe: "horn_f" },
   { id: "posaune", label: "Posaune", noten: "trombone", griffe: "trombone" },
   {
     id: "tenorhorn",
     label: "Tenorhorn, Bariton oder Euphonium",
     noten: "trombone",
-    griffe: null,
+    griffe: "tenorhorn",
   },
-  { id: "tuba", label: "Tuba", noten: "tuba", griffe: null },
+  { id: "tuba", label: "Tuba", noten: "tuba", griffe: "tuba" },
 ] as const satisfies readonly {
   id: string;
   label: string;
   noten: InstrumentId;
-  griffe: GriffeInstrumentId | null;
+  griffe: GriffeInstrumentId;
 }[];
 
 export type ProfileInstrument = (typeof PROFILE_INSTRUMENTS)[number]["id"];

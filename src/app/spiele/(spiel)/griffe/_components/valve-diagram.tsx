@@ -27,7 +27,10 @@ export type ValveDiagramProps = {
 
 /** Ventilknöpfe bleiben rund; Größe folgt Fensterhöhe (schmal: Breite). */
 const VALVE_SIZE =
-  "h-[clamp(60px,min(14dvh,18vw),150px)] w-[clamp(60px,min(14dvh,18vw),150px)]";
+  "shrink-0 h-[clamp(60px,min(14dvh,18vw),150px)] w-[clamp(60px,min(14dvh,18vw),150px)]";
+
+/** Vier Ventile schrumpfen, statt in eine zweite Reihe zu rutschen. */
+const VALVE_SIZE_4 = "aspect-square w-[clamp(60px,14dvh,150px)] min-w-0 shrink";
 
 function pressedSet(pressed: string[]): Set<string> {
   return new Set(pressed.map((x) => x.trim()).filter((x) => x && x !== "0"));
@@ -58,7 +61,12 @@ export function ValveDiagram({
         className,
       )}
     >
-      <div className="flex flex-wrap items-center justify-center gap-[clamp(0.75rem,2.2dvh,2rem)]">
+      <div
+        className={cn(
+          "flex items-center justify-center gap-[clamp(0.75rem,2.2dvh,2rem)]",
+          valveCount === 3 && "flex-wrap",
+        )}
+      >
         {nums.map((n) => {
           const key = String(n);
           const isCorrect = correctSet?.has(key) ?? false;
@@ -83,8 +91,8 @@ export function ValveDiagram({
                   : `Ventil ${n}`
               }
               className={cn(
-                "flex shrink-0 items-center justify-center rounded-full border-[3px] text-[clamp(1.125rem,2.6dvh,2rem)] font-bold tabular-nums transition-all active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
-                VALVE_SIZE,
+                "flex items-center justify-center rounded-full border-[3px] text-[clamp(1.125rem,2.6dvh,2rem)] font-bold tabular-nums transition-all active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+                valveCount === 4 ? VALVE_SIZE_4 : VALVE_SIZE,
                 GAME_FOCUS_RING,
                 revealing
                   ? isCorrect

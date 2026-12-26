@@ -2,13 +2,9 @@ import { describe, expect, it } from "@jest/globals";
 import { writtenPitchToMidi } from "../../../noten-lesen/_lib/pitch";
 import { getRawFingeringEntry } from "../fingering-lookup";
 import { pickRandomGriffePitch } from "../pick-pitch";
-import type { GriffeDifficultyId, GriffeInstrumentId } from "../types";
+import { GRIFFE_INSTRUMENTS, type GriffeDifficultyId } from "../types";
 
-const INSTRUMENTS: GriffeInstrumentId[] = [
-  "trumpet_c",
-  "trumpet_bb",
-  "trombone",
-];
+const INSTRUMENTS = GRIFFE_INSTRUMENTS.map((i) => i.id);
 const DIFFICULTIES: GriffeDifficultyId[] = [
   "beginner",
   "intermediate",

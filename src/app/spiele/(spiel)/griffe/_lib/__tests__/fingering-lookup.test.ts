@@ -8,6 +8,8 @@ import {
   merkhilfeFor,
   slideTokenMatches,
 } from "../fingering-lookup";
+import { griffeAdvancedDisplayMidiRange } from "../pitch-range";
+import type { GriffeInstrumentId } from "../types";
 
 const p = (
   letter: WrittenPitch["letter"],
@@ -15,54 +17,66 @@ const p = (
   alter: -1 | 0 | 1 = 0,
 ): WrittenPitch => ({ letter, octave, alter });
 
-function tubaVariants(midi: number): string[][] {
-  const entry = getRawFingeringEntry("tuba", midiToWrittenPitch(midi));
+function griffe(inst: GriffeInstrumentId, midi: number): string[] {
+  const entry = getRawFingeringEntry(inst, midiToWrittenPitch(midi));
   expect(entry).not.toBeNull();
-  return entry!.variants;
+  return entry!.variants.map((v) => v.join(""));
 }
 
-describe("Tuba (BB♭, 4 Ventile) — Grifftabelle", () => {
-  // Offene Naturtöne der BB♭-Tuba (Konzert-MIDI) und Ventil-Halbtonwerte.
-  const OPEN_PARTIALS = [34, 46, 53, 58, 62, 65];
-  const VALVE_SEMITONES: Record<string, number> = {
-    "1": 2,
-    "2": 1,
-    "3": 3,
-    "4": 5,
-  };
+/** Halbtöne über dem Grundton: 2. bis 12. Naturton, ohne den zu tiefen 7. und 11. */
+const PARTIALS = [12, 19, 24, 28, 31, 36, 38, 40, 43];
+const VALVE_SEMITONES: Record<string, number> = { 1: 2, 2: 1, 3: 3, 4: 5 };
 
-  it("alle offenen Naturtöne im Bereich sind primär offen (0)", () => {
-    for (const midi of OPEN_PARTIALS) {
-      expect(tubaVariants(midi)[0]).toEqual(["0"]);
+describe.each([
+  // Grundton in der Notation, in der das Instrument gelesen wird.
+  ["horn_f", 36, 3],
+  ["tenorhorn", 34, 3],
+  ["tuba", 22, 4],
+] as const)("Grifftabelle %s", (inst, fundamental, valves) => {
+  const { lo, hi } = griffeAdvancedDisplayMidiRange(inst);
+  const midis = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+
+  it.each(midis)("%i liegt mit jedem Griff auf einem Naturton", (midi) => {
+    for (const variant of griffe(inst, midi)) {
+      const pressed = [...variant].filter((v) => v !== "0");
+      expect(pressed.every((v) => Number(v) <= valves)).toBe(true);
+      const sum = pressed.reduce((acc, v) => acc + VALVE_SEMITONES[v]!, 0);
+      expect(PARTIALS).toContain(midi + sum - fundamental);
     }
   });
+});
 
-  it("Stichproben: C2, E2, C3, C4", () => {
-    expect(tubaVariants(36)[0]).toEqual(["1", "3", "4"]); // C2
-    expect(tubaVariants(40)[0]).toEqual(["2", "4"]); // E2
-    expect(tubaVariants(48)).toEqual([["1", "3"], ["4"]]); // C3 + Alternative
-    expect(tubaVariants(60)[0]).toEqual(["1"]); // C4
+describe("Standardgriffe", () => {
+  it("F-Horn, G3 bis G5 chromatisch wie in der gedruckten Tabelle", () => {
+    const standard = Array.from(
+      { length: 25 },
+      (_, i) => griffe("horn_f", 55 + i)[0],
+    );
+    expect(standard.join(" ")).toBe(
+      "0 23 12 1 2 0 12 1 2 0 1 2 0 23 12 1 2 0 2 0 2 0 1 2 0",
+    );
   });
 
-  it("JEDER Eintrag erfüllt die Naturton-plus-Ventil-Arithmetik", () => {
-    let checked = 0;
-    for (let midi = 20; midi <= 90; midi++) {
-      const entry = getRawFingeringEntry("tuba", midiToWrittenPitch(midi));
-      if (!entry) continue;
-      checked++;
-      for (const variant of entry.variants) {
-        const valves = variant.filter((v) => v !== "0");
-        const sum = valves.reduce((acc, v) => {
-          const semis = VALVE_SEMITONES[v];
-          expect(semis).toBeDefined();
-          return acc + (semis ?? 0);
-        }, 0);
-        // Griff = Naturton minus Ventilsumme → midi + Summe muss Naturton sein.
-        expect(OPEN_PARTIALS).toContain(midi + sum);
-      }
-    }
-    // Bereich B1–F4 lückenlos abgedeckt.
-    expect(checked).toBe(65 - 34 + 1);
+  it("Tenorhorn: E2 bis F3", () => {
+    const standard = Array.from(
+      { length: 14 },
+      (_, i) => griffe("tenorhorn", 40 + i)[0],
+    );
+    expect(standard.join(" ")).toBe("123 13 23 12 1 2 0 123 13 23 12 1 2 0");
+  });
+
+  it("B-Tuba: F2 und B1 sind offen, C2 geht mit 4 oder 1+3", () => {
+    expect(griffe("tuba", 41)).toEqual(["0"]);
+    expect(griffe("tuba", 34)).toEqual(["0"]);
+    expect(griffe("tuba", 36)).toEqual(["4", "13"]);
+  });
+
+  it("Tuba nimmt 1+3 auch für Anfänger, Tenorhorn kennt kein viertes Ventil", () => {
+    const c2 = p("C", 2);
+    expect(isAnswerCorrect("tuba", c2, "beginner", [["1", "3"]])).toBe(true);
+    expect(isAnswerCorrect("tuba", c2, "beginner", [["4"]])).toBe(true);
+    const c3 = p("C", 3);
+    expect(isAnswerCorrect("tenorhorn", c3, "advanced", [["4"]])).toBe(false);
   });
 });
 
@@ -136,6 +150,8 @@ describe("merkhilfeFor — keine internen pitchKeys im Text", () => {
     ["trombone", p("E", 4)],
     ["trombone", p("E", 3, -1)],
     ["tuba", p("C", 3)],
+    ["horn_f", p("C", 4)],
+    ["tenorhorn", p("C", 3)],
     ["trumpet_c", p("C", 4)],
     ["trumpet_bb", p("F", 4, 1)],
   ] as const)("%s: freundliches Label statt pitchKey", (inst, pitch) => {

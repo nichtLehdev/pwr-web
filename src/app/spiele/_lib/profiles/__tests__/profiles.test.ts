@@ -46,7 +46,10 @@ describe("profile instruments", () => {
     expect(gameInstruments(["posaune", "tenorhorn"], "noten")).toEqual([
       "trombone",
     ]);
-    expect(gameInstruments(["horn", "tuba"], "griffe")).toEqual([]);
+    expect(gameInstruments(["horn", "tuba"], "griffe")).toEqual([
+      "horn_f",
+      "tuba",
+    ]);
     expect(gameInstruments(["trompete", "gibtsnicht"], "griffe")).toEqual([
       "trumpet_c",
     ]);
