@@ -51,6 +51,11 @@ updates:
     ignore:
       - dependency-name: "next"
         update-types: ["version-update:semver-major"]
+      # Prisma 8 braucht eine eigene Migration (neue Query-API); 7.x bekommt Fixes bis Juni 2028.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
       # typescript-eslint throws on TS >= 7 and breaks `pnpm lint`; drop once it supports TS 7.1:
       # https://github.com/typescript-eslint/typescript-eslint/issues/13457
       - dependency-name: "typescript"
