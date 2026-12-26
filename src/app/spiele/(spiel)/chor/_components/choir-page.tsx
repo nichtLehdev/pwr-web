@@ -88,8 +88,7 @@ export function ChoirPage() {
         <Toni mood="idle" className="h-24 w-24" />
         <p className={HEADING}>Chor-Challenges gibt es mit Anmeldung</p>
         <p className="text-dark dark:text-night-muted">
-          Dann sammelt ihr zusammen XP oder übt die Choräle für den nächsten
-          Sonntag.
+          Dann seht ihr, wer in eurem Chor die meisten XP sammelt.
         </p>
         <GameDock>
           <Link
@@ -157,8 +156,8 @@ export function ChoirPage() {
       <div className="flex flex-col gap-2">
         <h2 className={HEADING}>Für deinen Chor</h2>
         <p className="text-dark dark:text-night-muted">
-          Leg eine Challenge an und gib den Code in der Probe weiter. Ihr übt
-          bestimmte Choräle oder sammelt zusammen XP.
+          Leg eine Challenge an und gib den Code in der Probe weiter. Wer
+          sammelt bis zum Ende die meisten XP?
         </p>
         <Button
           type="button"

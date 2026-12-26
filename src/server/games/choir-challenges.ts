@@ -5,8 +5,10 @@ import {
   challengeEnd,
   CODE_ALPHABET,
   CODE_LENGTH,
+  type ChallengePlayer,
   type ChallengeView,
 } from "@/app/spiele/_lib/choir-challenge";
+import { profileName } from "@/app/spiele/_lib/profiles/names";
 
 type Db = Pick<
   PrismaClient,
@@ -22,7 +24,21 @@ const SHOW_AFTER_END_MS = 14 * DAY_MS;
 const KEEP_AFTER_END_MS = 90 * DAY_MS;
 
 const include = {
-  members: { select: { profileId: true, practised: true } },
+  members: {
+    orderBy: { joinedAt: "asc" },
+    select: {
+      id: true,
+      profileId: true,
+      profile: {
+        select: {
+          nameAdjective: true,
+          nameNoun: true,
+          color: true,
+          inRankings: true,
+        },
+      },
+    },
+  },
 } as const;
 
 type Row = {
@@ -30,11 +46,18 @@ type Row = {
   code: string;
   name: string;
   ownerId: string;
-  goalXp: number | null;
-  chorales: string[];
   startsAt: Date;
   endsAt: Date;
-  members: { profileId: string; practised: string[] }[];
+  members: {
+    id: string;
+    profileId: string;
+    profile: {
+      nameAdjective: string;
+      nameNoun: string;
+      color: string;
+      inRankings: boolean;
+    };
+  }[];
 };
 
 type Viewer = { userId: string; profileId: string | null };
@@ -42,7 +65,6 @@ type Viewer = { userId: string; profileId: string | null };
 /** XP seit dem Start der Challenge, auch wer später einsteigt, bringt alles mit. */
 async function xpByProfile(db: Db, row: Row): Promise<Map<string, number>> {
   const xp = new Map<string, number>();
-  if (row.goalXp === null || row.members.length === 0) return xp;
   const where = {
     profileId: { in: row.members.map((m) => m.profileId) },
     createdAt: { gte: row.startsAt, lt: row.endsAt },
@@ -58,31 +80,46 @@ async function xpByProfile(db: Db, row: Row): Promise<Map<string, number>> {
   return xp;
 }
 
+function tableOf(
+  row: Row,
+  xp: Map<string, number>,
+  viewer: Viewer,
+): ChallengePlayer[] {
+  const players = row.members
+    .filter((m) => m.profile.inRankings)
+    .map((m) => ({
+      key: m.id,
+      name: profileName(m.profile.nameAdjective, m.profile.nameNoun),
+      color: m.profile.color,
+      xp: xp.get(m.profileId) ?? 0,
+      isMe: m.profileId === viewer.profileId,
+    }))
+    .sort((a, b) => b.xp - a.xp);
+  return players.map((player) => ({
+    ...player,
+    place: 1 + players.filter((other) => other.xp > player.xp).length,
+  }));
+}
+
 export async function viewOf(
   db: Db,
   row: Row,
   viewer: Viewer,
   now = new Date(),
 ): Promise<ChallengeView> {
-  const xp = await xpByProfile(db, row);
-  const me = row.members.find((m) => m.profileId === viewer.profileId);
+  const joined = row.members.some((m) => m.profileId === viewer.profileId);
+  const xp = joined ? await xpByProfile(db, row) : new Map<string, number>();
   return {
     id: row.id,
     code: row.code,
     name: row.name,
-    goalXp: row.goalXp,
-    xp: [...xp.values()].reduce((sum, value) => sum + value, 0),
     members: row.members.length,
-    chorales: row.chorales.map((id) => ({
-      id,
-      known: row.members.filter((m) => m.practised.includes(id)).length,
-      knownByMe: me?.practised.includes(id) ?? false,
-    })),
+    table: joined ? tableOf(row, xp, viewer) : null,
+    myXp: xp.get(viewer.profileId ?? "") ?? 0,
     endsAt: row.endsAt.toISOString(),
     over: row.endsAt <= now,
     isOwner: row.ownerId === viewer.userId,
-    joined: Boolean(me),
-    myXp: me ? (xp.get(me.profileId) ?? 0) : 0,
+    joined,
   };
 }
 
@@ -124,8 +161,6 @@ export async function createChallenge(
   input: {
     name: string;
     weeks: number;
-    goalXp: number | null;
-    chorales: string[];
   },
   now = new Date(),
 ): Promise<{ code: string }> {
@@ -150,8 +185,6 @@ export async function createChallenge(
           code,
           name: input.name,
           ownerId: userId,
-          goalXp: input.goalXp,
-          chorales: input.chorales,
           startsAt: now,
           endsAt: challengeEnd(now, input.weeks),
         },
@@ -208,33 +241,4 @@ export async function joinChallenge(
     data: [{ challengeId: row.id, profileId }],
     skipDuplicates: true,
   });
-}
-
-/** Erkannte Choräle dazunehmen; fremde Kennungen und Nachzügler zählen nicht. */
-export async function recordPractice(
-  db: Db,
-  profileId: string,
-  challengeId: string,
-  chorales: string[],
-  now = new Date(),
-): Promise<{ counted: boolean }> {
-  const member = await db.gameChoirMember.findUnique({
-    where: { challengeId_profileId: { challengeId, profileId } },
-    select: {
-      id: true,
-      practised: true,
-      challenge: { select: { chorales: true, endsAt: true } },
-    },
-  });
-  if (!member || member.challenge.endsAt <= now) return { counted: false };
-  const practised = member.challenge.chorales.filter(
-    (id) => member.practised.includes(id) || chorales.includes(id),
-  );
-  if (practised.length > member.practised.length) {
-    await db.gameChoirMember.update({
-      where: { id: member.id },
-      data: { practised },
-    });
-  }
-  return { counted: true };
 }
