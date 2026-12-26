@@ -191,6 +191,11 @@ export function removeFromOutbox(clientIds: readonly string[]): void {
   notifyOutboxChanged();
 }
 
+/** Noch nicht hochgeladene Ergebnisse eines gelöschten Profils verwerfen. */
+export function dropProfileFromOutbox(profileId: string): void {
+  saveOutbox(loadOutbox().filter((e) => e.profileId !== profileId));
+}
+
 function notifyOutboxChanged(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(OUTBOX_CHANGED_EVENT));
