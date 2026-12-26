@@ -17,16 +17,32 @@ export interface LicensePackage {
 
 export const LICENSE_PACKAGES: LicensePackage[] = [
   {
+    name: "@better-auth/oauth-provider",
+    versions: ["1.7.32"],
+    license: "MIT",
+    description: "An oauth provider plugin for Better Auth",
+    homepage: "https://www.better-auth.com/docs/plugins/oauth-provider",
+    copyright: "Copyright (c) 2024 - present, Bereket Engida",
+  },
+  {
+    name: "@modelcontextprotocol/sdk",
+    versions: ["1.32.3"],
+    license: "MIT",
+    description: "Model Context Protocol implementation for TypeScript",
+    homepage: "https://modelcontextprotocol.io",
+    copyright: "Copyright (c) 2024 Anthropic, PBC",
+  },
+  {
     name: "@prisma/adapter-pg",
-    versions: ["7.9.1"],
+    versions: ["7.10.1"],
     license: "Apache-2.0",
     description: 'Prisma\'s driver adapter for "pg"',
-    homepage: "https://github.com/prisma/prisma#readme",
+    homepage: "https://github.com/prisma/orm#readme",
     copyright: null,
   },
   {
     name: "@prisma/client",
-    versions: ["7.9.1"],
+    versions: ["7.10.1"],
     license: "Apache-2.0",
     description:
       "Prisma Client is an auto-generated, type-safe and modern JavaScript/TypeScript ORM for Node.js that's tailored to your data. Supports PostgreSQL, CockroachDB, MySQL, MariaDB, SQL Server, SQLite & MongoDB databases.",
@@ -60,7 +76,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tanstack/react-query",
-    versions: ["5.101.4"],
+    versions: ["5.108.9"],
     license: "MIT",
     description:
       "Hooks for managing, caching and syncing asynchronous and remote data in React",
@@ -68,8 +84,17 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
     copyright: "Copyright (c) 2021-present Tanner Linsley",
   },
   {
+    name: "@tanstack/react-table",
+    versions: ["9.3.8"],
+    license: "MIT",
+    description:
+      "Headless UI for building powerful tables & datagrids for React.",
+    homepage: "https://tanstack.com/table",
+    copyright: "Copyright (c) 2016 Tanner Linsley",
+  },
+  {
     name: "@tiptap/extension-image",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "image extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -77,7 +102,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/extension-link",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "link extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -85,7 +110,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/extension-placeholder",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "placeholder extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -93,7 +118,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/extension-table",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "table extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -101,7 +126,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/extension-table-cell",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "table cell extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -109,7 +134,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/extension-table-header",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "table cell extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -117,7 +142,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/extension-table-row",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "table row extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -125,7 +150,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/extension-text-align",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "text align extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -133,7 +158,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/extension-underline",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "underline extension for tiptap",
     homepage: "https://tiptap.dev",
@@ -141,7 +166,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/pm",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "prosemirror wrapper package for tiptap",
     homepage: "https://tiptap.dev",
@@ -149,7 +174,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/react",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "React components for tiptap",
     homepage: "https://tiptap.dev",
@@ -157,7 +182,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@tiptap/starter-kit",
-    versions: ["3.29.2"],
+    versions: ["3.35.3"],
     license: "MIT",
     description: "starter kit for tiptap",
     homepage: "https://tiptap.dev",
@@ -165,7 +190,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@trpc/client",
-    versions: ["11.18.0"],
+    versions: ["11.37.2"],
     license: "MIT",
     description: "The tRPC client library",
     homepage: "https://trpc.io",
@@ -173,7 +198,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@trpc/react-query",
-    versions: ["11.18.0"],
+    versions: ["11.37.2"],
     license: "MIT",
     description: "The tRPC React library",
     homepage: "https://trpc.io",
@@ -181,7 +206,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "@trpc/server",
-    versions: ["11.18.0"],
+    versions: ["11.37.2"],
     license: "MIT",
     description: "The tRPC server library",
     homepage: "https://trpc.io",
@@ -189,12 +214,29 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "better-auth",
-    versions: ["1.6.26"],
+    versions: ["1.7.32"],
     license: "MIT",
     description:
       "The most comprehensive authentication framework for TypeScript.",
     homepage: "https://better-auth.com",
     copyright: "Copyright (c) 2024 - present, Bereket Engida",
+  },
+  {
+    name: "cap-widget",
+    versions: ["0.1.64"],
+    license: "Apache-2.0",
+    description: "The self-hosted CAPTCHA for the modern web.",
+    homepage: "https://trycap.dev",
+    copyright: "Copyright 2025 Tiago",
+  },
+  {
+    name: "capjs-core",
+    versions: ["0.1.20"],
+    license: "Apache-2.0",
+    description:
+      "Stateless server-side challenge generator and verifier for Cap, a lightweight, modern open-source CAPTCHA alternative. No storage, no filesystem - bring your own.",
+    homepage: "https://github.com/tiagozip/cap#readme",
+    copyright: "Copyright 2025 Tiago",
   },
   {
     name: "dotenv",
@@ -203,6 +245,14 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
     description: "Loads environment variables from .env file",
     homepage: "https://github.com/motdotla/dotenv#readme",
     copyright: "Copyright (c) 2015, Scott Motte",
+  },
+  {
+    name: "exceljs",
+    versions: ["4.4.0"],
+    license: "MIT",
+    description: "Excel Workbook Manager - Read and Write xlsx and csv Files.",
+    homepage: "https://github.com/exceljs/exceljs#readme",
+    copyright: "Copyright (c) 2014-2019 Guyon Roche",
   },
   {
     name: "html-to-image",
@@ -215,7 +265,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "isomorphic-dompurify",
-    versions: ["3.17.0"],
+    versions: ["4.10.0"],
     license: "MIT",
     description:
       "Makes it possible to use DOMPurify on server and client in the same way.",
@@ -233,7 +283,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "jszip",
-    versions: ["3.10.1"],
+    versions: ["3.10.2"],
     license: "(MIT OR GPL-3.0-or-later)",
     description:
       "Create, read and edit .zip files with JavaScript http://stuartk.com/jszip",
@@ -251,16 +301,15 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "lucide-react",
-    versions: ["0.575.0"],
+    versions: ["1.96.0"],
     license: "ISC",
     description: "A Lucide icon library package for React applications.",
     homepage: "https://lucide.dev",
-    copyright:
-      "Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2026 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2026.",
+    copyright: "Copyright (c) 2026 Lucide Icons and Contributors",
   },
   {
     name: "marked",
-    versions: ["15.0.12", "18.0.9"],
+    versions: ["15.0.12", "18.4.4"],
     license: "MIT",
     description: "A markdown parser built for speed",
     homepage: "https://marked.js.org",
@@ -268,7 +317,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "next",
-    versions: ["16.3.0"],
+    versions: ["16.5.3"],
     license: "MIT",
     description: "The React Framework",
     homepage: "https://nextjs.org",
@@ -276,7 +325,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "nodemailer",
-    versions: ["9.0.1"],
+    versions: ["10.6.11"],
     license: "MIT-0",
     description: "Easy as cake e-mail sending from your Node.js applications",
     homepage: "https://nodemailer.com/",
@@ -284,7 +333,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "pg",
-    versions: ["8.20.0"],
+    versions: ["8.23.1"],
     license: "MIT",
     description:
       "PostgreSQL client - pure javascript & libpq with the same API",
@@ -293,7 +342,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "prisma",
-    versions: ["7.9.1"],
+    versions: ["7.10.1"],
     license: "Apache-2.0",
     description:
       "Prisma is an open-source database toolkit. It includes a JavaScript/TypeScript ORM for Node.js, migrations and a modern GUI to view and edit the data in your database. You can use Prisma in new projects or add it to an existing one.",
@@ -311,7 +360,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "react",
-    versions: ["19.2.8"],
+    versions: ["19.3.1"],
     license: "MIT",
     description: "React is a JavaScript library for building user interfaces.",
     homepage: "https://react.dev/",
@@ -319,7 +368,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "react-dom",
-    versions: ["19.2.8"],
+    versions: ["19.3.1"],
     license: "MIT",
     description: "React package for working with the DOM.",
     homepage: "https://react.dev/",
@@ -336,7 +385,7 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "recharts",
-    versions: ["3.10.1"],
+    versions: ["3.11.3"],
     license: "MIT",
     description: "React charts",
     homepage: "https://github.com/recharts/recharts",
@@ -352,8 +401,17 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
     copyright: null,
   },
   {
+    name: "sharp",
+    versions: ["0.35.6"],
+    license: "Apache-2.0",
+    description:
+      "High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images",
+    homepage: "https://sharp.pixelplumbing.com",
+    copyright: null,
+  },
+  {
     name: "superjson",
-    versions: ["2.2.6"],
+    versions: ["2.2.7"],
     license: "MIT",
     description: null,
     homepage: "https://github.com/blitz-js/superjson#readme",
@@ -361,16 +419,16 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "tsx",
-    versions: ["4.21.0"],
+    versions: ["4.23.16"],
     license: "MIT",
     description:
       "TypeScript Execute (tsx): Node.js enhanced with esbuild to run TypeScript & ESM files",
-    homepage: "https://tsx.is",
+    homepage: "https://tsx.hirok.io",
     copyright: "Copyright (c) Hiroki Osame <hiroki.osame@gmail.com>",
   },
   {
     name: "turndown",
-    versions: ["7.2.2"],
+    versions: ["7.2.5"],
     license: "MIT",
     description: "A library that converts HTML to Markdown",
     homepage: "https://github.com/mixmark-io/turndown#readme",
@@ -378,17 +436,16 @@ export const LICENSE_PACKAGES: LicensePackage[] = [
   },
   {
     name: "vexflow",
-    versions: ["5.0.0"],
+    versions: ["5.12.0"],
     license: "MIT",
     description:
       "A JavaScript library for rendering music notation and guitar tablature.",
     homepage: "https://vexflow.com/",
-    copyright:
-      "Copyright (c) 2023-present VexFlow contributors (see AUTHORS.md).",
+    copyright: "Copyright (c) 2023-2026 VexFlow contributors (see AUTHORS.md)",
   },
   {
     name: "zod",
-    versions: ["4.4.3"],
+    versions: ["4.6.7"],
     license: "MIT",
     description:
       "TypeScript-first schema declaration and validation library with static type inference",
