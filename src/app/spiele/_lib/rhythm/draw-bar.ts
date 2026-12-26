@@ -22,8 +22,10 @@ export const QUARTER_WIDTH = 100;
 const PX_PER_TICK = QUARTER_WIDTH / TICKS_PER_QUARTER;
 /** Abstand Taktstrich → erste Note. Kleiner als eine Sechzehntel minus Notenkopf. */
 export const BAR_LEAD = 9;
-/** Halbe Notenkopfbreite: Cursor und Lesekante zielen auf die Kopfmitte. */
-const HEAD_CENTER = 6;
+const THIN_BARLINE = 1.4;
+const THICK_BARLINE = 4.5;
+const BARLINE_GAP = 2.6;
+const END_TAIL = 32;
 const STAVE_Y = 60;
 const VIEW_Y = 66;
 export const VIEW_HEIGHT = 132;
@@ -35,7 +37,9 @@ export type NoteMark = "exact" | "close" | "off" | "missed";
 
 export type BarHandle = {
   width: number;
-  /** x-Koordinate (logisch) zu einer Position im Takt. */
+  /** Breite von Schlüssel und Taktart vor dem ersten Schlag; 0 ohne Vorsatz. */
+  prefixWidth: number;
+  /** x-Koordinate (logisch) zu einer Position im Takt; eine Note beginnt am linken Rand ihres Kopfs. */
   xForTick: (tick: number) => number;
   mark: (eventIndex: number, mark: NoteMark, lengthIssue: boolean) => void;
   /** Spielspur unter den Noten: zeigt, was tatsächlich gespielt wurde. */
@@ -111,9 +115,12 @@ export function drawBar(
     timeSignature: TimeSignature;
     showPrefix: boolean;
     dark: boolean;
+    /** Taktstrich am Ende selbst zeichnen; VexFlows liegt genau auf dem Rand und wird abgeschnitten. */
+    endBarline?: "single" | "end";
   },
 ): BarHandle {
-  const { events, noteKey, timeSignature, showPrefix, dark } = options;
+  const { events, noteKey, timeSignature, showPrefix, dark, endBarline } =
+    options;
   const colors = notationColors(dark);
   const barWidth = barTicks(timeSignature) * PX_PER_TICK;
   const tsString = `${timeSignature.numerator}/${timeSignature.denominator}`;
@@ -126,12 +133,15 @@ export function drawBar(
   const stave = new Stave(0, STAVE_Y, barWidth);
   if (showPrefix) stave.addClef("treble").addTimeSignature(tsString);
   else stave.setBegBarType(Barline.type.NONE);
+  if (endBarline) stave.setEndBarType(Barline.type.NONE);
   stave.setContext(ctx);
   // Bestimmt erst nach dem Layout der Vorsätze die echte Startposition.
   stave.format();
   const prefixWidth = showPrefix ? stave.getNoteStartX() : 0;
-  stave.setWidth(prefixWidth + barWidth);
-  const totalWidth = prefixWidth + barWidth;
+  // Vor dem Schlussstrich etwas Luft, sonst stößt eine kurze letzte Note an ihn.
+  const tail = endBarline === "end" ? END_TAIL : 0;
+  stave.setWidth(prefixWidth + barWidth + tail);
+  const totalWidth = prefixWidth + barWidth + tail;
 
   const notes = events.map((event) => staveNote(event, noteKey));
   const tuplets: Tuplet[] = [];
@@ -188,6 +198,24 @@ export function drawBar(
     for (const beam of beams) beam.setContext(ctx).draw();
   }
 
+  if (endBarline) {
+    const top = stave.getYForLine(0);
+    const height = stave.getYForLine(4) - top;
+    ctx.setFillStyle(colors.stave);
+    if (endBarline === "end") {
+      // Schlussstrich: dünner Strich, Abstand, dicker Strich am Ende.
+      ctx.fillRect(totalWidth - THICK_BARLINE, top, THICK_BARLINE, height);
+      ctx.fillRect(
+        totalWidth - THICK_BARLINE - BARLINE_GAP - THIN_BARLINE,
+        top,
+        THIN_BARLINE,
+        height,
+      );
+    } else {
+      ctx.fillRect(totalWidth - THIN_BARLINE, top, THIN_BARLINE, height);
+    }
+  }
+
   const svg = host.querySelector("svg")!;
   svg.setAttribute("viewBox", `0 ${VIEW_Y} ${totalWidth} ${VIEW_HEIGHT}`);
   svg.setAttribute("preserveAspectRatio", "xMinYMid meet");
@@ -199,7 +227,7 @@ export function drawBar(
   svg.style.display = "block";
 
   const xForTick = (tick: number) =>
-    prefixWidth + BAR_LEAD + HEAD_CENTER + tick * PX_PER_TICK;
+    prefixWidth + BAR_LEAD + tick * PX_PER_TICK;
 
   const overlay = document.createElementNS("http://www.w3.org/2000/svg", "g");
   svg.appendChild(overlay);
@@ -229,6 +257,7 @@ export function drawBar(
 
   return {
     width: totalWidth,
+    prefixWidth,
     xForTick,
     mark: (eventIndex, mark, lengthIssue) => {
       paint(

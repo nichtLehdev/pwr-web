@@ -25,6 +25,8 @@ export type Level = {
   cells: readonly Cell[];
   bpm: { min: number; start: number; max: number };
   bars: 1 | 2;
+  /** Wie viele Figuren eine Stufe lang ist; ohne Angabe nach `bars`. */
+  figures?: number;
   minOnsets: number;
   /** Faktor für die Trefferfenster: Einsteiger bekommen etwas mehr Luft. */
   leniency: number;
@@ -43,8 +45,9 @@ export const LEVELS: readonly Level[] = [
     group: "Grundlagen",
     meters: [FOUR],
     cells: [Q, { pattern: "h", weight: 2, focus: true }],
-    bpm: { min: 60, start: 72, max: 104 },
+    bpm: { min: 52, start: 60, max: 104 },
     bars: 1,
+    figures: 5,
     minOnsets: 2,
     leniency: 1.3,
   },
@@ -61,7 +64,7 @@ export const LEVELS: readonly Level[] = [
       { pattern: "rq", weight: 2, focus: true },
       { pattern: "rh", focus: true, strong: true },
     ],
-    bpm: { min: 60, start: 76, max: 108 },
+    bpm: { min: 56, start: 66, max: 108 },
     bars: 1,
     minOnsets: 1,
     leniency: 1.3,
@@ -78,7 +81,7 @@ export const LEVELS: readonly Level[] = [
       { pattern: "hd", focus: true },
       QUARTER_REST,
     ],
-    bpm: { min: 66, start: 84, max: 120 },
+    bpm: { min: 60, start: 72, max: 120 },
     bars: 1,
     minOnsets: 1,
     leniency: 1.3,
@@ -304,4 +307,22 @@ export function levelById(id: string | null | undefined): Level | null {
 
 export function hasSteadyPitch(level: Level): boolean {
   return level.group === LEVELS[0]!.group;
+}
+
+/** Einsteiger bekommen zwischen Vorspielen und Nachspielen einen Takt zum Einzählen. */
+export function hasAnswerGap(level: Level): boolean {
+  return level.group === LEVELS[0]!.group;
+}
+
+/** So viele Stufen zu Beginn eines Abschnitts bringen Neues; dort bleibt das Tempo stehen. */
+const STEADY_LEVELS_PER_SECTION = 2;
+
+/**
+ * Nie schneller während der Stufe: in den Grundlagen ganz, sonst bei den ersten Stufen eines
+ * Abschnitts, solange man das Neue noch lernt.
+ */
+export function hasSteadyTempo(level: Level): boolean {
+  if (level.group === LEVELS[0]!.group) return true;
+  const section = LEVELS.filter((l) => l.group === level.group);
+  return section.indexOf(level) < STEADY_LEVELS_PER_SECTION;
 }

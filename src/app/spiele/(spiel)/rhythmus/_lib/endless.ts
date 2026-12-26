@@ -1,3 +1,4 @@
+import { notifyProgressChanged, scopedKey } from "../../../_lib/profiles/scope";
 import {
   generateBar,
   generateFigure,
@@ -29,6 +30,19 @@ const FIGURES_PER_STAGE = 3;
 const BARS_PER_STAGE = 6;
 const BARS_PER_TEMPO_STEP = 8;
 const BAND_TEMPO_STEP = 4;
+/** Ab hier werden Figuren länger statt nur schneller. */
+export const LONG_FROM_BPM = 96;
+/** Nach dem Wechsel auf zwei Takte bleibt das Tempo so viele Figuren stehen. */
+const TEMPO_HOLD_FIGURES = 6;
+/** Notenband oberhalb von LONG_FROM_BPM: seltener und kleiner schneller. */
+const BAND_LATE_BARS_PER_STEP = 16;
+const BAND_LATE_TEMPO_STEP = 2;
+/** Nach dem Wechsel auf zwei Takte: so viele Figuren mit mehr langen Noten, abnehmend. */
+export const CALM_FIGURES = 8;
+/** Notenwerte, die man in der ruhigen Phase bevorzugt: Viertel, Halbe, Ganze und ihre Pausen. */
+const CALM_TOKENS = new Set(["w", "hd", "h", "q", "rw", "rh", "rq"]);
+/** So viele Figuren sind Triolen, sobald es welche gibt. */
+const TRIPLET_SHARE = 0.35;
 const RECENT_FIGURES = 3;
 
 export const ENDLESS_METER: TimeSignature = { numerator: 4, denominator: 4 };
@@ -43,8 +57,35 @@ const SOURCE_LEVELS = LEVELS.filter((level) =>
 
 export const ENDLESS_STAGES = SOURCE_LEVELS.length;
 
-/** Alles bisher Gelernte; das Neueste kommt am häufigsten, damit man es auch übt. */
-export function endlessLevelAt(stage: number): Level {
+/** Triolen und Sechzehntel in einer Figur sind zu viel Umdenken auf einmal. */
+export type EndlessFamily = "all" | "straight" | "triplet";
+
+function isTriplet(pattern: string): boolean {
+  return pattern.split(" ").some((token) => token === "t" || token === "rt");
+}
+
+function isCalm(pattern: string): boolean {
+  return pattern.split(" ").every((token) => CALM_TOKENS.has(token));
+}
+
+function isSixteenth(pattern: string): boolean {
+  return pattern.includes("16");
+}
+
+export function hasTriplets(stage: number): boolean {
+  return endlessLevelAt(stage).cells.some((cell) => isTriplet(cell.pattern));
+}
+
+/**
+ * Alles bisher Gelernte; das Neueste kommt am häufigsten, damit man es auch übt.
+ * `calm` (0 bis 1) verschiebt das Gewicht zu langen Noten, etwa wenn die Figur länger wird.
+ */
+export function endlessLevelAt(
+  stage: number,
+  family: EndlessFamily = "all",
+  bars: 1 | 2 = 1,
+  calm = 0,
+): Level {
   const index = Math.min(stage, SOURCE_LEVELS.length - 1);
   const newest = SOURCE_LEVELS[index]!;
   const cells = new Map<string, Cell>();
@@ -62,15 +103,32 @@ export function endlessLevelAt(stage: number): Level {
       cells.set(cell.pattern, { ...cell, weight: (cell.weight ?? 1) * 2 });
     }
   }
+  const fits = (cell: Cell) =>
+    family === "all" ||
+    (family === "triplet"
+      ? !isSixteenth(cell.pattern)
+      : !isTriplet(cell.pattern));
+  const settled = [...cells.values()].map((cell) =>
+    calm <= 0
+      ? cell
+      : {
+          pattern: cell.pattern,
+          strong: cell.strong,
+          // Nicht jedes Mal das Neueste erzwingen, solange man sich an zwei Takte gewöhnt.
+          weight:
+            (cell.weight ?? 1) *
+            (isCalm(cell.pattern) ? 1 + 3 * calm : 1 - 0.85 * calm),
+        },
+  );
   return {
     id: ENDLESS_ID,
     title: "Endlos",
     hint: "",
     group: "Endlos",
     meters: [ENDLESS_METER],
-    cells: [...cells.values()],
+    cells: settled.filter(fits),
     bpm: { min: START_BPM, start: START_BPM, max: MAX_BPM },
-    bars: 1,
+    bars,
     minOnsets: 2,
     leniency: 1,
   };
@@ -105,7 +163,12 @@ export class EndlessPlan implements AnswerRules {
   private cleared = 0;
   private index = 0;
   private recent: string[] = [];
+  private holdLeft = 0;
+  /** Figurnummer, ab der es zwei Takte gibt. */
+  private longFrom = 0;
   bpm = START_BPM;
+  /** Ab LONG_FROM_BPM zwei Takte je Figur. */
+  long = false;
 
   constructor(private readonly rng: Rng = Math.random) {}
 
@@ -123,7 +186,17 @@ export class EndlessPlan implements AnswerRules {
   }
 
   private step(announcement: Announcement): AnswerStep {
-    const figure = generateFigure(endlessLevelAt(this.stage()), ENDLESS_METER, {
+    const stage = this.stage();
+    const family: EndlessFamily = !hasTriplets(stage)
+      ? "straight"
+      : this.rng() < TRIPLET_SHARE
+        ? "triplet"
+        : "straight";
+    const calm = this.long
+      ? Math.max(0, 1 - (this.index - this.longFrom) / CALM_FIGURES)
+      : 0;
+    const level = endlessLevelAt(stage, family, this.long ? 2 : 1, calm);
+    const figure = generateFigure(level, ENDLESS_METER, {
       rng: this.rng,
       avoid: new Set(this.recent),
     });
@@ -146,7 +219,14 @@ export class EndlessPlan implements AnswerRules {
     const allStagesOpen = this.stage() >= ENDLESS_STAGES;
     const tempoStep = allStagesOpen ? 2 : 1;
     const bpmBefore = this.bpm;
-    this.bpm = Math.min(MAX_BPM, this.bpm + tempoStep);
+    if (!this.long && this.bpm >= LONG_FROM_BPM) {
+      this.long = true;
+      this.longFrom = this.index;
+      this.holdLeft = TEMPO_HOLD_FIGURES;
+      return this.step("longer");
+    }
+    if (this.holdLeft > 0) this.holdLeft--;
+    else this.bpm = Math.min(MAX_BPM, this.bpm + tempoStep);
 
     if (change === "gained") return this.step("gained");
     if (this.stage() !== stageBefore && !allStagesOpen) {
@@ -166,6 +246,7 @@ export class EndlessBandScript implements SessionScript, BandSource {
   private readonly bars: RhythmEvent[][] = [];
   private cursor = -1;
   private cleared = 0;
+  private family: EndlessFamily = "straight";
 
   constructor(private readonly rng: Rng = Math.random) {}
 
@@ -178,17 +259,35 @@ export class EndlessBandScript implements SessionScript, BandSource {
   }
 
   bpmAt(index: number): number {
+    const early =
+      START_BPM + Math.floor(index / BARS_PER_TEMPO_STEP) * BAND_TEMPO_STEP;
+    if (early < LONG_FROM_BPM) return early;
+    const lateFrom =
+      ((LONG_FROM_BPM - START_BPM) / BAND_TEMPO_STEP) * BARS_PER_TEMPO_STEP;
     return Math.min(
       MAX_BPM,
-      START_BPM + Math.floor(index / BARS_PER_TEMPO_STEP) * BAND_TEMPO_STEP,
+      LONG_FROM_BPM +
+        Math.floor((index - lateFrom) / BAND_LATE_BARS_PER_STEP) *
+          BAND_LATE_TEMPO_STEP,
     );
   }
 
   barAt(index: number): RhythmEvent[] {
     while (this.bars.length <= index) {
       const stage = Math.floor(this.bars.length / BARS_PER_STAGE);
+      // Je zwei Takte entweder gerade oder Triolen, nie abwechselnd Takt für Takt.
+      if (this.bars.length % 2 === 0) {
+        this.family =
+          hasTriplets(stage) && this.rng() < TRIPLET_SHARE
+            ? "triplet"
+            : "straight";
+      }
       this.bars.push(
-        generateBar(endlessLevelAt(stage), ENDLESS_METER, this.rng),
+        generateBar(
+          endlessLevelAt(stage, this.family),
+          ENDLESS_METER,
+          this.rng,
+        ),
       );
     }
     return this.bars[index]!;
@@ -198,7 +297,19 @@ export class EndlessBandScript implements SessionScript, BandSource {
     return this.barAt(index);
   }
 
+  private recount = false;
+
+  rewind(from: { kind: SegmentSpec["kind"]; index: number }): void {
+    this.cursor = from.kind === "read" ? from.index : Math.max(0, this.cursor);
+    this.recount = true;
+  }
+
   next(lastAccuracy: number | null): SegmentSpec | null {
+    if (this.recount) {
+      this.recount = false;
+      const at = Math.max(0, this.cursor);
+      return this.spec("count", [[]], at, this.bpmAt(at), null);
+    }
     const index = this.cursor++;
     if (index === -1) {
       return this.spec("count", [[]], 0, this.bpmAt(0), null);
@@ -248,7 +359,7 @@ const RECORDS_KEY = "pwr.spiele.v1.rhythmus.endless";
 
 export function loadEndlessRecords(): EndlessRecords {
   try {
-    const raw = localStorage.getItem(RECORDS_KEY);
+    const raw = localStorage.getItem(scopedKey(RECORDS_KEY));
     return raw ? (JSON.parse(raw) as EndlessRecords) : {};
   } catch {
     return {};
@@ -257,7 +368,8 @@ export function loadEndlessRecords(): EndlessRecords {
 
 export function saveEndlessRecords(records: EndlessRecords): void {
   try {
-    localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+    localStorage.setItem(scopedKey(RECORDS_KEY), JSON.stringify(records));
+    notifyProgressChanged();
   } catch {
     /* Privatmodus: Es bleibt bei dieser Sitzung. */
   }

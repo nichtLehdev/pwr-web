@@ -11,9 +11,10 @@ import type {
   TimeSignature,
 } from "../../../_lib/rhythm/types";
 
-export type SegmentKind = "count" | "call" | "answer" | "read";
+/** `ready`: ein leerer Takt zwischen Vorspielen und Nachspielen, nur für Einsteiger. */
+export type SegmentKind = "count" | "call" | "ready" | "answer" | "read";
 export type Announcement =
-  "again" | "faster" | "slower" | "fresh" | "lost" | "gained" | null;
+  "again" | "faster" | "slower" | "fresh" | "lost" | "gained" | "longer" | null;
 
 export type SegmentSpec = {
   kind: SegmentKind;
@@ -37,6 +38,11 @@ export interface SessionScript {
   next(lastAccuracy: number | null): SegmentSpec | null;
   /** Falls Takte vorab feststehen: nötig, um zu wissen, ob nach einer Note Pause kommt. */
   peekBar?(index: number): RhythmEvent[] | undefined;
+  /**
+   * Nach einer Pause dort weitermachen, wo `from` abgeschnitten wurde: erst einzählen,
+   * dann die Figur bzw. den Takt noch einmal.
+   */
+  rewind?(from: { kind: SegmentKind; index: number }): void;
 }
 
 /** Was das Notenband wissen muss, um im Voraus zu zeichnen und mitzulaufen. */
@@ -62,10 +68,18 @@ const TEMPO_STEP = 4;
 const RECENT_FIGURES = 3;
 
 export function figuresForLevel(level: Level): number {
-  return level.bars === 2 ? 6 : 10;
+  return level.figures ?? (level.bars === 2 ? 6 : 10);
 }
 
-export const BAND_BARS = 16;
+/** Vom Blatt ohne Vorspielen ist schwerer als Nachspielen: kürzer, ruhiger, etwas großzügiger. */
+export const BAND_BARS = 8;
+const BAND_SLOWER_BPM = 8;
+export const BAND_LENIENCY_BONUS = 0.15;
+
+/** Tempo einer Notenband-Stufe: etwas unter dem Starttempo der Stufe, nie unter ihrem Minimum. */
+export function bandBpmFor(level: Level): number {
+  return Math.max(level.bpm.min, level.bpm.start - BAND_SLOWER_BPM);
+}
 
 export type AnswerStep = {
   figure: Figure;
@@ -88,7 +102,8 @@ export class AnswerPlan implements AnswerRules {
     private readonly level: Level,
     private readonly ts: TimeSignature,
     private readonly total: number,
-    private readonly tempo: { start: number; fixed: boolean },
+    /** `steady`: nie schneller, langsamer aber schon, wenn es hakt. */
+    private readonly tempo: { start: number; fixed: boolean; steady?: boolean },
     private readonly rng: Rng = Math.random,
   ) {
     this.bpm = tempo.start;
@@ -120,7 +135,7 @@ export class AnswerPlan implements AnswerRules {
     if (passed) {
       this.failRun = 0;
       this.cleanRun = accuracy >= SOLID_ACCURACY ? this.cleanRun + 1 : 0;
-      if (this.cleanRun >= 2 && !this.tempo.fixed) {
+      if (this.cleanRun >= 2 && !this.tempo.fixed && !this.tempo.steady) {
         this.cleanRun = 0;
         if (this.bpm < this.level.bpm.max) {
           this.bpm = Math.min(this.level.bpm.max, this.bpm + TEMPO_STEP);
@@ -165,13 +180,23 @@ export class AnswerPlan implements AnswerRules {
 /** Antworten: Einzählen, dann immer Vorspielen und Nachspielen. */
 export class AnswerScript implements SessionScript {
   private step: AnswerStep | null = null;
-  private stage: "count" | "call" | "answer" | "decide" = "count";
+  private stage: "count" | "recount" | "call" | "ready" | "answer" | "decide" =
+    "count";
 
   constructor(
     private readonly plan: AnswerRules,
     private readonly total: number | null,
     private readonly steadyPitch = false,
+    /** Einen Takt zum Einzählen zwischen Vorspielen und Nachspielen. */
+    private readonly gap = false,
   ) {}
+
+  rewind(): void {
+    if (!this.step) return;
+    // Die Figur von vorn, ohne die Ansage von vorhin zu wiederholen.
+    this.step = { ...this.step, announcement: null };
+    this.stage = "recount";
+  }
 
   next(lastAccuracy: number | null): SegmentSpec | null {
     if (this.stage === "count") {
@@ -179,9 +204,17 @@ export class AnswerScript implements SessionScript {
       this.stage = "call";
       return this.spec("count", this.step, [emptyBar()]);
     }
+    if (this.stage === "recount") {
+      this.stage = "call";
+      return this.spec("count", this.step!, [emptyBar()]);
+    }
     if (this.stage === "call") {
-      this.stage = "answer";
+      this.stage = this.gap ? "ready" : "answer";
       return this.spec("call", this.step!, this.step!.figure.bars);
+    }
+    if (this.stage === "ready") {
+      this.stage = "answer";
+      return this.spec("ready", this.step!, [emptyBar()]);
     }
     if (this.stage === "answer") {
       this.stage = "decide";
@@ -200,7 +233,7 @@ export class AnswerScript implements SessionScript {
       this.stage = "call";
       return this.spec("count", step, [emptyBar()]);
     }
-    this.stage = "answer";
+    this.stage = this.gap ? "ready" : "answer";
     return this.spec("call", step, step.figure.bars);
   }
 
@@ -250,7 +283,19 @@ export class BandScript implements SessionScript, BandSource {
     return this.bars.length;
   }
 
+  private recount = false;
+
+  /** Ab dem abgeschnittenen Takt weiter; im Einzähltakt läuft der davor noch einmal vorbei. */
+  rewind(from: { kind: SegmentKind; index: number }): void {
+    this.cursor = from.kind === "read" ? from.index : Math.max(0, this.cursor);
+    this.recount = true;
+  }
+
   next(): SegmentSpec | null {
+    if (this.recount) {
+      this.recount = false;
+      return this.spec("count", [emptyBar()], Math.max(0, this.cursor));
+    }
     const index = this.cursor++;
     if (index === -1) {
       return this.spec("count", [emptyBar()], 0);
@@ -282,7 +327,18 @@ export function createBandBars(
   ts: TimeSignature,
   rng: Rng = Math.random,
 ): RhythmEvent[][] {
-  return generateBarSequence(level, ts, BAND_BARS, rng);
+  // Nur jeder zweite Takt muss das Neue enthalten; dazwischen darf man durchatmen.
+  const relaxed: Level = {
+    ...level,
+    cells: level.cells.map((cell) => ({
+      ...cell,
+      focus: false,
+      weight: cell.focus ? 1 : cell.weight,
+    })),
+  };
+  const strict = generateBarSequence(level, ts, BAND_BARS, rng);
+  const easy = generateBarSequence(relaxed, ts, BAND_BARS, rng);
+  return strict.map((bar, i) => (i % 2 === 0 ? bar : easy[i]!));
 }
 
 function emptyBar(): RhythmEvent[] {

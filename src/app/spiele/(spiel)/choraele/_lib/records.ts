@@ -9,7 +9,9 @@ export const DEFAULT_SETTINGS: GameSettings = {
 /** Eigener Rekord je Modus, mit und ohne Zusatzlieder. */
 export type Records = Record<string, number>;
 
-export function recordKey(settings: GameSettings): string {
+export function recordKey(
+  settings: Pick<GameSettings, "mode" | "extras">,
+): string {
   return settings.extras ? `${settings.mode}-extra` : settings.mode;
 }
 

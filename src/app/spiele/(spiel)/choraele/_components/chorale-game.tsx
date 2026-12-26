@@ -15,6 +15,11 @@ import { cn } from "@/lib/utils";
 import { GameBarSlot, GameDock } from "../../../_components/game-shell-context";
 import { useGameSounds } from "../../../_components/game-kit";
 import { spawnBurst } from "../../../_components/note-burst";
+import {
+  LeaderboardView,
+  RankedSummary,
+  UnrankedNotice,
+} from "../../../_components/ranked";
 import { loadGameState, saveGameSettings } from "../../../_lib/stats/storage";
 import { useGameStats } from "../../../_lib/stats/use-game-stats";
 import {
@@ -25,6 +30,12 @@ import {
 } from "../_lib/catalogue";
 import { matchAnswer, matchesNumber, matchTitle } from "../_lib/match-answer";
 import { toneSequence } from "../_lib/playback";
+import {
+  buildQueue,
+  CHORALE_VARIANTS,
+  variantSettings,
+  type SongPlay,
+} from "../_lib/replay";
 import {
   DEFAULT_SETTINGS,
   readStored,
@@ -39,10 +50,8 @@ import {
   pickNumberOptions,
   pickOptions,
   pointsFor,
-  shuffle,
   START_PROGRESS,
   TYPING_ATTEMPTS,
-  TYPING_ROUND,
   type Progress,
 } from "../_lib/round";
 import type { Chorale, GameSettings } from "../_lib/types";
@@ -52,8 +61,9 @@ import { MelodyStaffLoader } from "./melody-staff-loader";
 import { ResultView, type PlayedSong } from "./result-view";
 import { SetupView } from "./setup-view";
 import { useMelodyPlayer } from "./use-melody-player";
+import { useRankedRun } from "./use-ranked-run";
 
-type Phase = "setup" | "play" | "result";
+type Phase = "setup" | "play" | "result" | "board";
 
 type Question = {
   song: Chorale;
@@ -119,6 +129,9 @@ export function ChoraleGame() {
   const inputRowRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const player = useMelodyPlayer();
+  const ranked = useRankedRun();
+  /** Was beim laufenden Lied geraten wurde, für die Bestenliste. */
+  const playRef = useRef<SongPlay>({ guesses: [], bonus: null });
   const sounds = useGameSounds();
   const playAreaRef = useRef<HTMLDivElement>(null);
   const [pickedId, setPickedId] = useState<string | null>(null);
@@ -186,11 +199,10 @@ export function ChoraleGame() {
     else if (typing) inputRef.current?.focus();
   }, [phase, stage, songId, typing]);
 
-  const start = () => {
-    const songs = shuffle(pool, Math.random).slice(
-      0,
-      typing ? TYPING_ROUND : undefined,
-    );
+  const start = async () => {
+    const seed = await ranked.begin(recordKey(settings));
+    const songs = buildQueue(settings, seed);
+    playRef.current = { guesses: [], bonus: null };
     setQueue(songs);
     setPlayed([]);
     setProgress(START_PROGRESS);
@@ -204,6 +216,7 @@ export function ChoraleGame() {
   const goToSetup = () => {
     player.stop();
     clearVerdict();
+    ranked.cancel();
     setPhase("setup");
   };
 
@@ -260,6 +273,8 @@ export function ChoraleGame() {
       { song: done.song, points: done.points, correct: done.correct },
     ]);
     if (!typing) setProgress((p) => advance(p, done.correct));
+    ranked.add(playRef.current);
+    playRef.current = { guesses: [], bonus: null };
   };
 
   const answeredRight = (base: Question, bonusFor: "number" | "name") => {
@@ -294,6 +309,7 @@ export function ChoraleGame() {
     if (question.stage === "bonus") {
       if (question.bonusFor === "number") {
         const right = matchesNumber(text, question.song);
+        playRef.current.bonus = text;
         react(right, inputRef.current);
         answerBonus(right);
         return;
@@ -306,6 +322,7 @@ export function ChoraleGame() {
         });
         return;
       }
+      playRef.current.bonus = text;
       react(result.kind === "right", inputRef.current);
       answerBonus(result.kind === "right");
       return;
@@ -319,6 +336,7 @@ export function ChoraleGame() {
       });
       return;
     }
+    playRef.current.guesses.push({ text, bars: question.shownBars });
     react(result.kind === "right", inputRef.current);
     if (result.kind === "right") {
       // Bei gleichem Anfang zählt das Lied, das genannt wurde.
@@ -360,6 +378,8 @@ export function ChoraleGame() {
         : undefined,
       durationMs: Date.now() - startedAt.current,
       meta: {
+        kind: "endless",
+        reached: played.filter((entry) => entry.correct).length,
         mode: settings.mode,
         extras: settings.extras,
         clef: settings.clef,
@@ -373,6 +393,7 @@ export function ChoraleGame() {
         records: { ...records, [key]: score },
       });
     }
+    void ranked.finish(score);
     setPhase("result");
   };
 
@@ -406,7 +427,29 @@ export function ChoraleGame() {
           settings={settings}
           records={records}
           onChange={changeSettings}
-          onStart={start}
+          onStart={() => void start()}
+          onOpenBoard={() => setPhase("board")}
+          starting={ranked.starting}
+        />
+      </div>
+    );
+  }
+
+  if (phase === "board") {
+    return (
+      <div className={frame}>
+        <LeaderboardView
+          game="choraele"
+          variants={CHORALE_VARIANTS}
+          variant={recordKey(settings)}
+          onVariant={(id) => {
+            const chosen = variantSettings(id);
+            if (chosen) changeSettings({ ...settings, ...chosen });
+          }}
+          unit="Punkte"
+          playLocked={null}
+          onPlay={() => void start()}
+          onBack={() => setPhase("setup")}
         />
       </div>
     );
@@ -421,7 +464,17 @@ export function ChoraleGame() {
           newRecord={newRecord}
           allDone={!typing && played.length >= queue.length}
           record={records[recordKey(settings)] ?? score}
-          onRetry={start}
+          ranking={
+            ranked.outcome && (
+              <RankedSummary
+                game="choraele"
+                variant={recordKey(settings)}
+                outcome={ranked.outcome}
+                unit="Punkte"
+              />
+            )
+          }
+          onRetry={() => void start()}
           onSetup={goToSetup}
         />
       </div>
@@ -473,6 +526,8 @@ export function ChoraleGame() {
           </span>
         </div>
       </GameBarSlot>
+
+      <UnrankedNotice reason={ranked.unranked} />
 
       {/* Ergebnis und Bonusfrage stehen über den Noten: Das ganze Lied kann lang sein. */}
       <div role="status" aria-live="polite" className="empty:hidden">
@@ -559,11 +614,14 @@ export function ChoraleGame() {
             correct: option.id === song.id,
           }))}
           onPick={(choice, button) =>
-            pick(choice, button, () =>
-              choice.correct
-                ? answeredRight(question, "number")
-                : solve(question, { correct: false, points: 0 }),
-            )
+            pick(choice, button, () => {
+              playRef.current.guesses.push({
+                text: choice.id,
+                bars: question.shownBars,
+              });
+              if (choice.correct) answeredRight(question, "number");
+              else solve(question, { correct: false, points: 0 });
+            })
           }
         />
       )}
@@ -580,7 +638,10 @@ export function ChoraleGame() {
             correct: number === song.eg,
           }))}
           onPick={(choice, button) =>
-            pick(choice, button, () => answerBonus(choice.correct))
+            pick(choice, button, () => {
+              playRef.current.bonus = choice.id;
+              answerBonus(choice.correct);
+            })
           }
         />
       )}
@@ -609,6 +670,7 @@ export function ChoraleGame() {
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
+              maxLength={200}
               enterKeyHint="send"
               inputMode={question.bonusFor === "number" ? "numeric" : "text"}
               aria-describedby="choral-hinweis"

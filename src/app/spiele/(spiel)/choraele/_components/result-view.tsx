@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import {
   PartyPopper,
   RotateCcw,
@@ -23,6 +23,8 @@ type Props = {
   /** Alle Lieder des Vorrats gespielt. */
   allDone: boolean;
   record: number;
+  /** Platz in der Bestenliste. */
+  ranking: ReactNode;
   onRetry: () => void;
   onSetup: () => void;
 };
@@ -33,6 +35,7 @@ export function ResultView({
   newRecord,
   allDone,
   record,
+  ranking,
   onRetry,
   onSetup,
 }: Props) {
@@ -87,6 +90,8 @@ export function ResultView({
           Setup ändern
         </Button>
       </div>
+
+      {ranking}
 
       <ul
         aria-label="Gespielte Lieder"

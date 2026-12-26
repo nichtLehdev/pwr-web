@@ -103,8 +103,6 @@ describe("Gespeichertes", () => {
   });
 
   it("trennt Rekorde mit und ohne Zusatzlieder", () => {
-    expect(recordKey({ mode: "auswahl", clef: "bass", extras: true })).toBe(
-      "auswahl-extra",
-    );
+    expect(recordKey({ mode: "auswahl", extras: true })).toBe("auswahl-extra");
   });
 });
