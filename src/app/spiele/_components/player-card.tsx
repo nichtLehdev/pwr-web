@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useState, type ReactNode } from "react";
-import { Flame, Trophy } from "lucide-react";
+import { EyeOff, Flame, Trophy } from "lucide-react";
+import { PERMISSIONS } from "@/lib/permissions";
+import { usePermissions } from "@/lib/use-permissions";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
+import { useToast } from "@/app/_components/ui/toast";
 import { scoreUnit, variantLabel } from "../_lib/board-labels";
 import { GAME_FOCUS_RING } from "../_lib/focus-ring";
 import { GAMES } from "../_lib/games";
@@ -62,6 +65,50 @@ export function PlayerName({
       )}
     >
       {content}
+    </button>
+  );
+}
+
+/** Nur für die Moderation; zurückholen geht im Dashboard. */
+function HideEntry({
+  source,
+  entryKey,
+  onHidden,
+}: {
+  source: Source;
+  entryKey: string;
+  onHidden: () => void;
+}) {
+  const { hasPermission } = usePermissions();
+  const toast = useToast();
+  const utils = api.useUtils();
+  const hide = api.gameModeration.setHidden.useMutation({
+    onSuccess: async () => {
+      await Promise.all([
+        utils.gameLeagues.standing.invalidate(),
+        utils.gameEndless.board.invalidate(),
+        utils.gameModeration.list.invalidate(),
+      ]);
+      toast.success("Ausgeblendet. Zurückholen geht im Dashboard.");
+      onHidden();
+    },
+    onError: (error) => toast.error("Fehler: " + error.message),
+  });
+  if (!hasPermission(PERMISSIONS.USERS_MANAGE)) return null;
+  return (
+    <button
+      type="button"
+      disabled={hide.isPending}
+      onClick={() => hide.mutate({ source, key: entryKey, hidden: true })}
+      className={cn(
+        "text-dark dark:text-night-muted inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold disabled:opacity-50",
+        GAME_FOCUS_RING,
+      )}
+    >
+      <EyeOff className="h-4 w-4" aria-hidden />
+      {source === "league"
+        ? "Diese Woche aus der Liga ausblenden"
+        : "Aus dieser Bestenliste ausblenden"}
     </button>
   );
 }
@@ -158,6 +205,7 @@ function PlayerCard({
           </section>
         ))
       )}
+      <HideEntry source={source} entryKey={player.key} onHidden={onClose} />
     </BottomSheet>
   );
 }

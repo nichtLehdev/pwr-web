@@ -6,6 +6,7 @@ import {
   Clock,
   Download,
   FileText,
+  Gamepad2,
   GraduationCap,
   Heart,
   ImageIcon,
@@ -317,6 +318,13 @@ export const DASHBOARD_NAV_GROUPS: DashboardNavGroup[] = [
         href: "/dashboard/audit",
         icon: Shield,
         visible: (ctx) => ctx.hasPermission(PERMISSIONS.AUDIT_VIEW),
+      },
+      {
+        title: "Spiele",
+        description: "Ligen und Bestenlisten moderieren",
+        href: "/dashboard/spiele",
+        icon: Gamepad2,
+        visible: (ctx) => ctx.hasPermission(PERMISSIONS.USERS_MANAGE),
       },
       {
         title: "Wartungsmodus",

@@ -19,7 +19,7 @@ type Db = Pick<
   | "$transaction"
 >;
 
-async function weeklyXp(
+export async function weeklyXp(
   db: Db,
   profileIds: string[],
   weekStart: Date,

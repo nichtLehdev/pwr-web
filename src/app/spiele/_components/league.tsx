@@ -9,6 +9,7 @@ import { PlayerName, usePlayerCard } from "./player-card";
 import { useProfiles } from "./profiles";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const HIDDEN_NOTE = "Dein Profil ist diese Woche in der Liga ausgeblendet.";
 
 function useStanding() {
   const { active, status } = useProfiles();
@@ -142,7 +143,9 @@ export function LeagueCard() {
       {standing.joined ? (
         <>
           <p className="text-ink dark:text-night-text font-bold">
-            Platz {meIndex + 1} von {standing.members.length}
+            {meIndex < 0
+              ? HIDDEN_NOTE
+              : `Platz ${meIndex + 1} von ${standing.members.length}`}
           </p>
           <ol className="flex flex-col">
             {top.map((member, index) => (
@@ -244,6 +247,9 @@ export function LeagueTable() {
           {daysLeft(standing.weekEnd)}
         </span>
       </div>
+      {standing.joined && !standing.members.some((m) => m.isMe) && (
+        <p className="text-ink dark:text-night-text font-bold">{HIDDEN_NOTE}</p>
+      )}
       {standing.joined ? (
         <ol className="flex flex-col">
           {standing.members.map((member, index) => (
