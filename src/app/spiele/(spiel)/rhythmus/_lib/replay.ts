@@ -1,5 +1,5 @@
 import type { AudioPort } from "../../../_lib/rhythm/audio";
-import type { Rng } from "../../../_lib/rhythm/generator";
+import { seededRng } from "../../../_lib/seeded-rng";
 import { Conductor, type Press } from "./conductor";
 import { EndlessBandScript, EndlessPlan, Lives } from "./endless";
 import {
@@ -21,18 +21,6 @@ export const RHYTHM_VARIANTS: readonly RhythmVariant[] = [
   "band:hold",
   "band:tap",
 ];
-
-/** Kleiner, fester Zufall: gleicher Startwert, gleiche Figuren auf Gerät und Server. */
-export function seededRng(seed: number): Rng {
-  let state = seed >>> 0 || 1;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 export function endlessScript(
   variant: RhythmVariant,

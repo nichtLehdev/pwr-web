@@ -9,6 +9,7 @@ import {
   startEndlessRun,
   startRhythmRun,
 } from "@/server/games/endless";
+import { reportChorales, startChoraleRun } from "@/server/games/chorales";
 import { permissionProcedure } from "../middleware/permissions";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../trpc";
 
@@ -21,6 +22,18 @@ const pressSchema = z.object({
     .min(-10_000)
     .max(4 * 60 * 60 * 1000),
   durationMs: z.number().int().min(0).max(60_000).nullable(),
+});
+
+const choralePlaySchema = z.object({
+  guesses: z
+    .array(
+      z.object({
+        text: z.string().max(200),
+        bars: z.number().int().min(1).max(200),
+      }),
+    )
+    .max(3),
+  bonus: z.string().max(200).nullable(),
 });
 
 async function assertOwned(
@@ -78,6 +91,29 @@ export const gameEndlessRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       await assertOwned(ctx.db, ctx.session.user.id, input.profileId);
       return reportRhythm(ctx.db, input.profileId, input);
+    }),
+
+  startChorales: protectedProcedure
+    .input(
+      z.object({ profileId: z.string().uuid(), variant: z.string().max(40) }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertOwned(ctx.db, ctx.session.user.id, input.profileId);
+      return startChoraleRun(ctx.db, input.profileId, input.variant);
+    }),
+
+  reportChorales: protectedProcedure
+    .input(
+      z.object({
+        profileId: z.string().uuid(),
+        runId: z.string().uuid(),
+        from: z.number().int().min(0),
+        plays: z.array(choralePlaySchema).max(10),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await assertOwned(ctx.db, ctx.session.user.id, input.profileId);
+      return reportChorales(ctx.db, input.profileId, input);
     }),
 
   report: protectedProcedure

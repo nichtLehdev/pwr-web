@@ -31,7 +31,7 @@ import type {
 } from "@/app/spiele/(spiel)/noten-lesen/_lib/types";
 import { INSTRUMENTS } from "@/app/spiele/(spiel)/noten-lesen/_lib/types";
 
-type Db = Pick<
+export type EndlessDb = Pick<
   PrismaClient,
   "gameEndlessRun" | "gameEndlessBest" | "$transaction"
 >;
@@ -40,9 +40,14 @@ type Db = Pick<
 const STALE_MS = 30 * 60 * 1000;
 const BOARD_SIZE = 20;
 
-export const ENDLESS_GAMES = ["noten-lesen", "griffe", "rhythmus"] as const;
+export const ENDLESS_GAMES = [
+  "noten-lesen",
+  "griffe",
+  "rhythmus",
+  "choraele",
+] as const;
 export type EndlessGame = (typeof ENDLESS_GAMES)[number];
-export type QuestionGame = Exclude<EndlessGame, "rhythmus">;
+export type QuestionGame = Exclude<EndlessGame, "rhythmus" | "choraele">;
 
 type RunState = {
   issued: WrittenPitch[];
@@ -112,12 +117,8 @@ function issue(
   return out;
 }
 
-export async function startEndlessRun(
-  db: Db,
-  profileId: string,
-  game: QuestionGame,
-  variant: string,
-) {
+/** Je Profil läuft nur einer; liegen gebliebene Läufe gehen gleich mit. */
+export async function clearOldRuns(db: EndlessDb, profileId: string) {
   await db.gameEndlessRun.deleteMany({
     where: {
       OR: [
@@ -126,6 +127,15 @@ export async function startEndlessRun(
       ],
     },
   });
+}
+
+export async function startEndlessRun(
+  db: EndlessDb,
+  profileId: string,
+  game: QuestionGame,
+  variant: string,
+) {
+  await clearOldRuns(db, profileId);
   const pool = poolFor(game, variant);
   const issued = issue(pool, undefined, ENDLESS_AHEAD);
   const run = await db.gameEndlessRun.create({
@@ -159,14 +169,14 @@ export type ReportResult =
  * genau an die bisherigen anschließen, sonst wäre ein Lauf beliebig neu zu würfeln.
  */
 export async function reportEndless(
-  db: Db,
+  db: EndlessDb,
   profileId: string,
   runId: string,
   fromIndex: number,
   answers: EndlessAnswer[],
 ): Promise<ReportResult> {
   const run = await db.gameEndlessRun.findFirst({
-    where: { id: runId, profileId },
+    where: { id: runId, profileId, game: { in: ["noten-lesen", "griffe"] } },
   });
   if (!run) return { status: "invalid", reason: "Dieser Lauf ist abgelaufen." };
   const state = run.state as unknown as RunState;
@@ -232,8 +242,8 @@ export async function reportEndless(
 }
 
 /** Bestwert festhalten, Lauf löschen: Nur das Ergebnis bleibt. */
-async function finishRun(
-  db: Db,
+export async function finishRun(
+  db: EndlessDb,
   profileId: string,
   run: { id: string; game: string; variant: string },
   score: number,
@@ -287,19 +297,12 @@ export function isRhythmVariant(value: string): value is RhythmVariant {
 }
 
 export async function startRhythmRun(
-  db: Db,
+  db: EndlessDb,
   profileId: string,
   variant: string,
 ) {
   if (!isRhythmVariant(variant)) throw new TRPCError({ code: "BAD_REQUEST" });
-  await db.gameEndlessRun.deleteMany({
-    where: {
-      OR: [
-        { profileId },
-        { lastReportAt: { lt: new Date(Date.now() - STALE_MS) } },
-      ],
-    },
-  });
+  await clearOldRuns(db, profileId);
   const seed = Math.floor(Math.random() * 2 ** 31);
   const run = await db.gameEndlessRun.create({
     data: {
@@ -323,7 +326,7 @@ export async function startRhythmRun(
  * Am Ende: nachspielen, und nur was der Server selbst zählt, kommt in die Liste.
  */
 export async function reportRhythm(
-  db: Db,
+  db: EndlessDb,
   profileId: string,
   input: {
     runId: string;
