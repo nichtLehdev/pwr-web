@@ -169,8 +169,8 @@ export function GriffeInstrumentSelector({
             >
               <span className="font-bold">Eigenes Set …</span>
               <span aria-hidden className={cn("block", hintClass(false))}>
-                Notenset aus der öffentlichen Bibliothek wählen — gespielt
-                werden alle Noten mit Griff für das gewählte Instrument
+                Such dir ein Notenset aus der Bibliothek aus. Noten, die dein
+                Instrument nicht hat, fallen weg.
               </span>
             </button>
           )}

@@ -202,9 +202,9 @@ export function SlideDiagram({
                   aria-pressed={isCurrent}
                   aria-label={
                     isRevealCorrect
-                      ? `Zugposition ${pos} — richtige Position`
+                      ? `Zugposition ${pos}, richtige Position`
                       : isRevealPlayerWrong
-                        ? `Zugposition ${pos} — deine Eingabe, falsch`
+                        ? `Zugposition ${pos}, deine Eingabe, falsch`
                         : `Zugposition ${pos}`
                   }
                   onClick={() => onChange({ position: pos, register, quart })}

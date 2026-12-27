@@ -780,7 +780,7 @@ export default function DatenschutzPage() {
                 "ob das Profil in Ligen und Bestenlisten erscheinen soll",
                 "den Lernfortschritt in den Spielen",
                 "Liga, Ligaergebnisse und erledigte Wochenaufgaben",
-                "Teilnahme an Chor-Challenges",
+                "Teilnahme an Chor-Wettbewerben",
                 "Bestwerte mit Zeitpunkt und den Spieleingaben, aus denen wir die Punktzahl berechnet haben",
               ]}
             />
@@ -818,20 +818,20 @@ export default function DatenschutzPage() {
                 einzelnen Spielen.
               </p>
               <p>
-                <strong className="font-semibold">Chor-Challenges</strong>{" "}
+                <strong className="font-semibold">Chor-Wettbewerbe</strong>{" "}
                 können angemeldete Personen anlegen. Wir speichern dazu den frei
-                gewählten Namen der Challenge, den Zeitraum und das
-                Benutzerkonto, unter dem sie angelegt wurde. Angemeldete
+                gewählten Namen des Wettbewerbs, den Zeitraum und das
+                Benutzerkonto, unter dem er angelegt wurde. Angemeldete
                 Personen, die den Code kennen, sehen Name, Enddatum und Zahl der
                 Teilnehmenden. Wer selbst teilnimmt, sieht außerdem eine Tabelle
                 mit Platz, Profilnamen, Farbe der Spielfigur und den seit dem
-                Start der Challenge gesammelten XP der anderen Teilnehmenden. Da
-                sich die Teilnehmenden meist persönlich kennen, können sie einen
-                Profilnamen möglicherweise einer Person zuordnen. Die Teilnahme
-                beginnt erst, wenn Sie auf „Mitmachen“ tippen, und lässt sich
-                jederzeit beenden. Ist die Anzeige in Ligen und Bestenlisten für
-                ein Profil ausgeschaltet, erscheint es auch in dieser Tabelle
-                nicht.
+                Start des Wettbewerbs gesammelten XP der anderen Teilnehmenden.
+                Da sich die Teilnehmenden meist persönlich kennen, können sie
+                einen Profilnamen möglicherweise einer Person zuordnen. Die
+                Teilnahme beginnt erst, wenn Sie auf „Mitmachen“ tippen, und
+                lässt sich jederzeit beenden. Ist die Anzeige in Ligen und
+                Bestenlisten für ein Profil ausgeschaltet, erscheint es auch in
+                dieser Tabelle nicht.
               </p>
               <p>
                 Ihren Namen, Ihre E-Mail-Adresse, die gewählten Instrumente und
@@ -845,7 +845,7 @@ export default function DatenschutzPage() {
                 Anzeige für jedes Spielprofil beim Anlegen oder später in der
                 Profilverwaltung ausschalten. Das Profil ist dann für andere
                 nicht mehr sichtbar, weder in Ligen, Bestenlisten oder
-                Chor-Challenges noch über eine Spielkarte. Der eigene
+                Chor-Wettbewerben noch über eine Spielkarte. Der eigene
                 Fortschritt zählt weiter.
               </p>
               <p>
@@ -865,7 +865,7 @@ export default function DatenschutzPage() {
               <p>
                 Wir verarbeiten diese Daten, um Spielstände auf mehreren Geräten
                 bereitzustellen, den Lernfortschritt anzuzeigen, Ligen,
-                Bestenlisten und Chor-Challenges anzubieten und Punktzahlen auf
+                Bestenlisten und Chor-Wettbewerbe anzubieten und Punktzahlen auf
                 Richtigkeit zu prüfen. Wir verwenden sie nicht für Werbung.
               </p>
               <p>
@@ -873,7 +873,7 @@ export default function DatenschutzPage() {
                 Lernfortschritt erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b
                 DSGVO, um die von Ihnen gewünschten Funktionen bereitzustellen.
                 Die Anzeige in Ligen, Bestenlisten, Spielkarten und
-                Chor-Challenges erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f
+                Chor-Wettbewerben erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f
                 DSGVO. Unser berechtigtes Interesse besteht darin, mit einem
                 spielerischen Vergleich unter Pseudonym zum Üben zu motivieren.
                 Sie können dieser Verarbeitung aus Gründen widersprechen, die
@@ -908,15 +908,15 @@ export default function DatenschutzPage() {
                 Einzelne Spielprofile können Sie jederzeit in der
                 Profilverwaltung der Spiele löschen. Dabei werden Profil,
                 Lernfortschritt, Rundenergebnisse, Ligateilnahmen, Teilnahmen an
-                Chor-Challenges und Bestwerte gelöscht, und das Profil
+                Chor-Wettbewerben und Bestwerte gelöscht, und das Profil
                 verschwindet aus Ligen und Bestenlisten. Ergebnisse, die Sie
                 angemeldet, aber ohne Spielprofil erzielt haben, bleiben
                 gespeichert, bis Sie das Benutzerkonto löschen.
               </p>
               <p>
-                Eine Chor-Challenge kann die Person, die sie angelegt hat,
-                jederzeit löschen. Beendete Challenges löschen wir, sobald nach
-                Ablauf von 90 Tagen eine neue Challenge angelegt wird,
+                Einen Chor-Wettbewerb kann die Person, die ihn angelegt hat,
+                jederzeit löschen. Beendete Wettbewerbe löschen wir, sobald nach
+                Ablauf von 90 Tagen ein neuer Wettbewerb angelegt wird,
                 spätestens mit dem Benutzerkonto dieser Person.
               </p>
               <p>

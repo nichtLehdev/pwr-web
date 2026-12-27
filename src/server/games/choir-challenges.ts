@@ -173,7 +173,7 @@ export async function createChallenge(
   if (running >= MAX_OWN_RUNNING) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Mehr als ${MAX_OWN_RUNNING} laufende Challenges gehen nicht.`,
+      message: `Du hast schon ${MAX_OWN_RUNNING} laufende Wettbewerbe. Mehr gehen nicht.`,
     });
   }
   // Bei Hunderten Millionen Codes trifft ein zweiter Versuch praktisch immer.
@@ -215,13 +215,13 @@ export async function joinChallenge(
   if (row.endsAt <= now) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: "Diese Challenge ist schon vorbei.",
+      message: "Dieser Wettbewerb ist schon vorbei.",
     });
   }
   if (row._count.members >= MAX_MEMBERS) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: "Diese Challenge ist voll.",
+      message: "Bei diesem Wettbewerb ist kein Platz mehr frei.",
     });
   }
   const others = await db.gameChoirMember.count({
@@ -234,7 +234,7 @@ export async function joinChallenge(
   if (others >= MAX_JOINED_RUNNING) {
     throw new TRPCError({
       code: "BAD_REQUEST",
-      message: `Du machst schon bei ${MAX_JOINED_RUNNING} Challenges mit.`,
+      message: `Du machst schon bei ${MAX_JOINED_RUNNING} Wettbewerben mit. Mehr gehen nicht.`,
     });
   }
   await db.gameChoirMember.createMany({

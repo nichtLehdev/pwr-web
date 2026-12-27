@@ -36,12 +36,11 @@ export function ChoirCard() {
         id="chor-titel"
         className="condensed text-ink dark:text-night-text text-[1.75rem] leading-none font-extrabold"
       >
-        Chor-Challenge
+        Chor-Wettbewerb
       </h2>
       {running.length === 0 ? (
         <p className="text-ink dark:text-night-text">
-          Wer sammelt in eurem Chor die meisten XP? Den Code gebt ihr in der
-          Probe weiter.
+          Übt um die Wette: Wer aus eurem Chor holt die meisten XP?
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -67,8 +66,8 @@ export function ChoirCard() {
         className="text-primary-ink dark:text-primary min-h-11 self-start py-3 font-bold"
       >
         {running.length === 0
-          ? "Mitmachen oder anlegen"
-          : "Alle Chor-Challenges"}
+          ? "Mitmachen oder selbst starten"
+          : "Alle Wettbewerbe"}
       </Link>
     </section>
   );

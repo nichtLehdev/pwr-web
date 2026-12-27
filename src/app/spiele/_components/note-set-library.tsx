@@ -356,7 +356,7 @@ function NoteSetLibraryPanel({
                     Keine Notensets gefunden.
                   </p>
                   <p className="text-dark dark:text-night-muted mt-1 text-xs">
-                    Passe Suche oder Filter an — oder erstelle das erste Set.
+                    Such nach etwas anderem oder erstelle selbst ein Set.
                   </p>
                 </div>
               ) : (

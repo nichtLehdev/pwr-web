@@ -23,7 +23,7 @@ export function GameShell({ children }: { children: ReactNode }) {
     : segment === "liga"
       ? "Liga"
       : segment === "chor"
-        ? "Chor-Challenge"
+        ? "Chor-Wettbewerb"
         : (gameBySlug(segment)?.title ?? "Spiel");
 
   const [barSlotEl, setBarSlotEl] = useState<HTMLElement | null>(null);

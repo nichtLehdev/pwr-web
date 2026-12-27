@@ -235,8 +235,8 @@ export function LeagueTable() {
       )}
       {standing.lastOutcome === -1 && (
         <p className="border-rule dark:border-night-rule rounded-[var(--spiel-corner,1rem)] border px-4 py-3 text-center font-bold">
-          Diese Woche geht es in {tierName(standing.tier)} weiter. Du schaffst
-          das wieder.
+          Diese Woche geht es in {tierName(standing.tier)} weiter. Du kannst
+          wieder aufsteigen.
         </p>
       )}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -270,8 +270,8 @@ export function LeagueTable() {
         {standing.movement
           ? `Am Sonntagabend steigen die ersten ${MOVE_COUNT} auf und die letzten ${MOVE_COUNT} ab.`
           : `Auf- und Abstieg gibt es ab ${MIN_GROUP_FOR_MOVEMENT} Mitspielenden in einer Gruppe.`}{" "}
-        XP gibt es für jede Runde, für neue Stufen und das Tagestraining am
-        meisten.
+        XP bekommst du für jede Runde, am meisten für neue Stufen und das
+        Tagestraining.
       </p>
       {card.sheet}
     </div>

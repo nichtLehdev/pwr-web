@@ -339,7 +339,7 @@ export function NoteValueGame() {
               text="Leg Noten auf die Waage, bis beide Seiten gleich schwer sind."
             />
           }
-          challengeText="Alle Noten bis hierher, drei Mal Puste. Schaffe 70 %."
+          challengeText="Alle Noten bis hierher. Du hast drei Mal Puste und brauchst 70 %."
           modes={
             <ModeButtons
               buttons={[

@@ -452,10 +452,10 @@ export function merkhilfeFor(
   if (raw?.merkhilfe) return raw.merkhilfe;
   const label = answerLabelForPitch(pitch);
   if (inst === "trombone") {
-    return `Merke dir die Zugposition für ${label} — gleichbleibender Strich, andere Partialtöne.`;
+    return `Stell ${label} ein paar Mal hintereinander ein, dann sitzt die Position.`;
   }
   if (raw?.variants.some((v) => v.includes("4"))) {
     return `Für ${label}: Ventil 4 klingt wie 1+3, nur sauberer. Ohne viertes Ventil nimmst du 1+3.`;
   }
-  return `Für ${label}: langsam die Ventilkombination vergleichen (1 = Zeigefinger oben).`;
+  return `Greif ${label} ein paar Mal hintereinander, dann sitzt der Griff.`;
 }

@@ -28,11 +28,11 @@ export type GriffeInstrumentConfig = {
 export const GRIFFE_INSTRUMENTS: GriffeInstrumentConfig[] = [
   {
     id: "trumpet_c",
-    label: "Trompete in B — C-Stimme",
+    label: "Trompete in B (C-Stimme)",
     shortLabel: "Tr. C-St.",
     inputKind: "valves3",
     description:
-      "Konzertnotation (Posaunenchor-C-Stimme): was du siehst, ist der klingende Ton — gegriffen auf der B‑Trompete (Stimmton = Konzert + 2 Halbtöne).",
+      "Klingend notiert, wie im Posaunenchor üblich. Du greifst auf der B‑Trompete einen Ganzton höher.",
   },
   {
     id: "trumpet_bb",
@@ -40,7 +40,7 @@ export const GRIFFE_INSTRUMENTS: GriffeInstrumentConfig[] = [
     shortLabel: "Tr. B",
     inputKind: "valves3",
     description:
-      "Normale B‑Stimm‑Notation: geschriebener Ton wie auf der Stimme — klingend eine große Sekunde tiefer (z. B. geschriebenes F = Es).",
+      "Für B‑Stimmen: klingt einen Ganzton tiefer als notiert, ein geschriebenes F also als Es.",
   },
   {
     id: "horn_f",
@@ -48,7 +48,7 @@ export const GRIFFE_INSTRUMENTS: GriffeInstrumentConfig[] = [
     shortLabel: "Hr. F",
     inputKind: "valves3",
     description:
-      "Griffe des F‑Horns, geschrieben in F: klingt eine Quinte tiefer. Für das B‑Horn gelten andere Griffe.",
+      "Griffe fürs F‑Horn. Es klingt eine Quinte tiefer als notiert. Für das B‑Horn gelten andere Griffe.",
   },
   {
     id: "tenorhorn",
@@ -63,8 +63,7 @@ export const GRIFFE_INSTRUMENTS: GriffeInstrumentConfig[] = [
     label: "Posaune",
     shortLabel: "Pos.",
     inputKind: "slide",
-    description:
-      "Zugpositionen 1–7 (geschriebener Tenor-/Bassschlüssel wie üblich).",
+    description: "Zugpositionen 1–7.",
   },
   {
     id: "tuba",
@@ -82,15 +81,15 @@ export const GRIFFE_DIFFICULTY_LABELS: Record<
 > = {
   beginner: {
     title: "Anfänger",
-    hint: "Erste Töne rund um B-Dur, nur Standard-Griffe",
+    hint: "Die ersten Töne rund um B-Dur, nur Standardgriffe",
   },
   intermediate: {
     title: "Mittel",
-    hint: "Erweiterter Tonumfang (B-Dur-orientiert), Standard-Griffe",
+    hint: "Mehr Töne rund um B-Dur, nur Standardgriffe",
   },
   advanced: {
     title: "Fortgeschritten",
-    hint: "Voller Umfang mit Vorzeichen; Alternativ-Griffe möglich",
+    hint: "Alle Töne mit Vorzeichen, auch Alternativgriffe zählen",
   },
 };
 
@@ -100,15 +99,15 @@ export const GRIFFE_MODE_LABELS: Record<
 > = {
   learn: {
     title: "Lernen",
-    hint: "Griff und Erklärung bleiben stehen — weiter im eigenen Tempo, kein Timer",
+    hint: "Ohne Zeitlimit, mit Erklärung zu jedem Griff",
   },
   quiz: {
     title: "Quiz",
-    hint: "Runde mit Auswertung",
+    hint: "Eine Runde mit Auswertung am Ende",
   },
   endless: {
     title: "Endlos",
-    hint: "Nur Serie zählt",
+    hint: "Wie viele schaffst du hintereinander?",
   },
 };
 

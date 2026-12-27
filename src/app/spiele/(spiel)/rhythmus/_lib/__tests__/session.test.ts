@@ -407,14 +407,14 @@ describe("summaries", () => {
     const audio = new FakeAudio();
     const { conductor } = answerConductor(audio, 4, true);
     const tips = summarize(play(conductor, audio, () => -45)).tips;
-    expect(tips.join(" ")).toContain("eilst");
+    expect(tips.join(" ")).toContain("zu früh");
   });
 
   it("names a tendency to drag", () => {
     const audio = new FakeAudio();
     const { conductor } = answerConductor(audio, 4, true);
     const tips = summarize(play(conductor, audio, () => 45)).tips;
-    expect(tips.join(" ")).toContain("schleppst");
+    expect(tips.join(" ")).toContain("zu spät");
   });
 
   it("praises clean timing and never mentions milliseconds", () => {

@@ -121,7 +121,7 @@ const TEMPLATES: ((
     const target = [20, 30, 40][Math.floor(rng() * 3)]!;
     return {
       key: `endless:${target}`,
-      title: `Komm in Rhythmus Endlos bis zur Figur oder zum Takt ${target}`,
+      title: `Schaff in Rhythmus Endlos ${target} Figuren oder Takte`,
       target: 1,
       measure: (results) =>
         results.some(

@@ -163,7 +163,7 @@ export function SetupView({
     <div className="flex flex-col gap-5 pb-2">
       <GameHead
         title="Rhythmus"
-        text="Drück und halte wie beim Blasen: Der Ton beginnt mit dem Druck und endet mit dem Loslassen."
+        text="Drück und halt den Knopf wie beim Blasen: Solange du drückst, klingt der Ton."
         weltTitle="Hallo, ich bin Toni!"
         weltText="Komm, wir machen Musik!"
         aside={null}
@@ -409,7 +409,7 @@ export function SetupView({
                 </strong>{" "}
                 <span className="text-dark dark:text-night-muted">
                   {challengeSection !== null
-                    ? `Alles, was du bisher gelernt hast, drei Mal Puste. Schaffe ${CHALLENGE_PASS_PERCENT} %.`
+                    ? `Alles, was du bisher gelernt hast. Du hast drei Mal Puste und brauchst ${CHALLENGE_PASS_PERCENT} %.`
                     : isEndless
                       ? "Drei Mal Puste, wie weit kommst du?"
                       : stage.hint}
