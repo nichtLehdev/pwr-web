@@ -1,11 +1,10 @@
 import { describe, expect, it } from "@jest/globals";
 import {
   challengeEnd,
-  challengePercent,
   displayCode,
   lastDay,
   normalizeCode,
-  type ChallengeView,
+  shortTable,
 } from "../choir-challenge";
 import { berlinParts } from "@/lib/berlin-time";
 
@@ -13,22 +12,6 @@ const day = (date: Date) => {
   const { year, month, day } = berlinParts(date);
   return `${Number(year)}-${Number(month)}-${Number(day)}`;
 };
-
-const view = (change: Partial<ChallengeView>): ChallengeView => ({
-  id: "c",
-  code: "ABC234",
-  name: "Chor",
-  goalXp: null,
-  xp: 0,
-  members: 0,
-  chorales: [],
-  endsAt: "2027-01-04T00:00:00Z",
-  over: false,
-  isOwner: false,
-  joined: false,
-  myXp: 0,
-  ...change,
-});
 
 describe("Code", () => {
   it("verzeiht Schreibweisen", () => {
@@ -57,18 +40,17 @@ describe("Ende", () => {
   });
 });
 
-describe("Fortschritt", () => {
-  it("zählt XP bis höchstens 100 Prozent", () => {
-    expect(challengePercent(view({ goalXp: 500, xp: 125 }))).toBe(25);
-    expect(challengePercent(view({ goalXp: 500, xp: 900 }))).toBe(100);
-  });
-
-  it("zählt erkannte Choräle über alle", () => {
-    const chorales = [
-      { id: "a", known: 2, knownByMe: true },
-      { id: "b", known: 1, knownByMe: false },
-    ];
-    expect(challengePercent(view({ members: 2, chorales }))).toBe(75);
-    expect(challengePercent(view({ members: 0, chorales: [] }))).toBe(0);
+describe("Tabelle", () => {
+  it("zeigt die Spitze und die eigene Zeile", () => {
+    const table = [1, 2, 3, 4].map((place) => ({
+      key: String(place),
+      name: "Kühner Bass",
+      color: "gold",
+      xp: 10 - place,
+      place,
+      isMe: place === 4,
+    }));
+    expect(shortTable(table, 2).map((p) => p.place)).toEqual([1, 2, 4]);
+    expect(shortTable(table, 4)).toHaveLength(4);
   });
 });

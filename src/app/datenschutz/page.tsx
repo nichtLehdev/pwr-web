@@ -721,18 +721,228 @@ export default function DatenschutzPage() {
         </Split>
       </PageSection>
 
-      <PageSection labelledBy="nutzungsstatistik-heading" rule>
+      <PageSection labelledBy="spiele-heading" rule>
         <Split
           head={
-            <Heading id="nutzungsstatistik-heading" className="text-balance">
-              10. Nutzungsstatistik (Page View Tracking)
+            <Heading id="spiele-heading" className="text-balance">
+              10. Spiele, Ligen und Bestenlisten
             </Heading>
           }
           bodyClassName="mt-8 space-y-12"
         >
           <div>
             <Heading as="h3" size="list" rule>
-              10.1 Erfassung von Seitenaufrufen
+              10.1 Spielen ohne Anmeldung
+            </Heading>
+            <div className={`${PROSE} mt-5`}>
+              <p>
+                Sie können unsere Spiele ohne Benutzerkonto nutzen. Spielstände,
+                Ergebnisse und Einstellungen werden dann nur im lokalen Speicher
+                Ihres Browsers abgelegt und nicht an uns übertragen. Sie können
+                sie jederzeit über die Einstellungen Ihres Browsers löschen.
+              </p>
+              <p>
+                Melden Sie sich später auf demselben Gerät an, werden noch nicht
+                übertragene Ergebnisse Ihrem Benutzerkonto zugeordnet. Das erste
+                Spielprofil, das Sie auf einem Gerät anlegen, übernimmt den dort
+                gespeicherten Lernfortschritt.
+              </p>
+            </div>
+          </div>
+          <div>
+            <Heading as="h3" size="list" rule>
+              10.2 Spielen mit Benutzerkonto
+            </Heading>
+            <div className={`${PROSE} mt-5`}>
+              <p>
+                Wenn Sie angemeldet spielen, speichern wir zu Ihrem
+                Benutzerkonto die Ergebnisse Ihrer Spielrunden:
+              </p>
+            </div>
+            <LegalBullets
+              items={[
+                "Spiel, Punktzahl und Angaben zur Runde (z. B. Spielart und Serie richtiger Antworten)",
+                "Dauer und Zeitpunkt der Runde",
+                "daraus berechnete Erfahrungspunkte (XP)",
+              ]}
+            />
+            <div className={`${PROSE} mt-5`}>
+              <p>
+                Zusätzlich können Sie bis zu sechs Spielprofile anlegen, etwa
+                für mehrere Kinder einer Familie. Zu jedem Profil speichern wir:
+              </p>
+            </div>
+            <LegalBullets
+              items={[
+                "einen Profilnamen, der zufällig aus festen Wortlisten gebildet wird (z. B. „Kühner Bass“)",
+                "die gewählte Farbe der Spielfigur",
+                "die gewählten Instrumente",
+                "ob das Profil in Ligen und Bestenlisten erscheinen soll",
+                "den Lernfortschritt in den Spielen",
+                "Liga, Ligaergebnisse und erledigte Wochenaufgaben",
+                "Teilnahme an Chor-Challenges",
+                "Bestwerte mit Zeitpunkt und den Spieleingaben, aus denen wir die Punktzahl berechnet haben",
+              ]}
+            />
+            <div className={`${PROSE} mt-5`}>
+              <p>
+                Einen echten Namen oder das Alter der spielenden Person fragen
+                wir für ein Spielprofil nicht ab. Intern ist jedes Profil mit
+                dem Benutzerkonto verknüpft, unter dem es angelegt wurde.
+              </p>
+            </div>
+          </div>
+          <div>
+            <Heading as="h3" size="list" rule>
+              10.3 Was andere sehen können
+            </Heading>
+            <div className={`${PROSE} mt-5`}>
+              <p>
+                <strong className="font-semibold">Bestenlisten</strong> sind
+                öffentlich und auch ohne Anmeldung einsehbar. Sie zeigen Platz,
+                Profilnamen, Farbe der Spielfigur und Punktzahl.
+              </p>
+              <p>
+                <strong className="font-semibold">Wochenligen</strong> sehen nur
+                angemeldete Personen, deren Profil in derselben Gruppe spielt.
+                Eine Gruppe umfasst höchstens 30 Profile. Angezeigt werden
+                Platz, Profilname, Farbe der Spielfigur, die XP der laufenden
+                Woche sowie ein möglicher Auf- oder Abstieg.
+              </p>
+              <p>
+                <strong className="font-semibold">Spielkarten</strong> öffnen
+                sich für angemeldete Personen, wenn sie in einer Bestenliste
+                oder in ihrer Ligagruppe auf einen Profilnamen tippen. Sie
+                zeigen Profilnamen, Farbe der Spielfigur, Liga, die Zahl der
+                Tage, an denen in Folge gespielt wurde, und die Bestwerte in den
+                einzelnen Spielen.
+              </p>
+              <p>
+                <strong className="font-semibold">Chor-Challenges</strong>{" "}
+                können angemeldete Personen anlegen. Wir speichern dazu den frei
+                gewählten Namen der Challenge, den Zeitraum und das
+                Benutzerkonto, unter dem sie angelegt wurde. Angemeldete
+                Personen, die den Code kennen, sehen Name, Enddatum und Zahl der
+                Teilnehmenden. Wer selbst teilnimmt, sieht außerdem eine Tabelle
+                mit Platz, Profilnamen, Farbe der Spielfigur und den seit dem
+                Start der Challenge gesammelten XP der anderen Teilnehmenden. Da
+                sich die Teilnehmenden meist persönlich kennen, können sie einen
+                Profilnamen möglicherweise einer Person zuordnen. Die Teilnahme
+                beginnt erst, wenn Sie auf „Mitmachen“ tippen, und lässt sich
+                jederzeit beenden. Ist die Anzeige in Ligen und Bestenlisten für
+                ein Profil ausgeschaltet, erscheint es auch in dieser Tabelle
+                nicht.
+              </p>
+              <p>
+                Ihren Namen, Ihre E-Mail-Adresse, die gewählten Instrumente und
+                die Zugehörigkeit zu einem Benutzerkonto zeigen wir anderen
+                Spielenden nicht.
+              </p>
+              <p>
+                Ein Profil nimmt automatisch an der Wochenliga teil, sobald es
+                in einer Woche XP sammelt. In eine Bestenliste gelangt es, wenn
+                es einen Lauf für die Bestenliste beendet. Sie können die
+                Anzeige für jedes Spielprofil beim Anlegen oder später in der
+                Profilverwaltung ausschalten. Das Profil ist dann für andere
+                nicht mehr sichtbar, weder in Ligen, Bestenlisten oder
+                Chor-Challenges noch über eine Spielkarte. Der eigene
+                Fortschritt zählt weiter.
+              </p>
+              <p>
+                Berechtigte Personen des Posaunenwerks können auffällige
+                Einträge aus Ligen und Bestenlisten ausblenden, etwa bei
+                Verdacht auf Manipulation. In der dafür vorgesehenen Übersicht
+                sehen sie nur den Profilnamen und die Spielwerte, nicht das
+                zugehörige Benutzerkonto.
+              </p>
+            </div>
+          </div>
+          <div>
+            <Heading as="h3" size="list" rule>
+              10.4 Zweck und Rechtsgrundlage
+            </Heading>
+            <div className={`${PROSE} mt-5`}>
+              <p>
+                Wir verarbeiten diese Daten, um Spielstände auf mehreren Geräten
+                bereitzustellen, den Lernfortschritt anzuzeigen, Ligen,
+                Bestenlisten und Chor-Challenges anzubieten und Punktzahlen auf
+                Richtigkeit zu prüfen. Wir verwenden sie nicht für Werbung.
+              </p>
+              <p>
+                Die Speicherung von Ergebnissen, Spielprofilen und
+                Lernfortschritt erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b
+                DSGVO, um die von Ihnen gewünschten Funktionen bereitzustellen.
+                Die Anzeige in Ligen, Bestenlisten, Spielkarten und
+                Chor-Challenges erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f
+                DSGVO. Unser berechtigtes Interesse besteht darin, mit einem
+                spielerischen Vergleich unter Pseudonym zum Üben zu motivieren.
+                Sie können dieser Verarbeitung aus Gründen widersprechen, die
+                sich aus Ihrer besonderen Situation ergeben (Art. 21 DSGVO).
+                Unabhängig davon können Sie die Anzeige jederzeit ohne Angabe
+                von Gründen ausschalten.
+              </p>
+            </div>
+          </div>
+          <div>
+            <Heading as="h3" size="list" rule>
+              10.5 Hinweis zu Kindern und Jugendlichen
+            </Heading>
+            <div className={`${PROSE} mt-5`}>
+              <p>
+                Unsere Spiele richten sich auch an Kinder und Jugendliche.
+                Deshalb gibt es keine frei wählbaren Profilnamen, keine
+                Profilbilder in den Spielprofilen und keine Nachrichten zwischen
+                Spielenden. Wir empfehlen, dass Eltern oder andere
+                Sorgeberechtigte das Benutzerkonto anlegen und die Spielprofile
+                gemeinsam mit ihrem Kind einrichten.
+              </p>
+            </div>
+          </div>
+          <div>
+            <Heading as="h3" size="list" rule>
+              10.6 Speicherdauer und Löschung
+            </Heading>
+            <div className={`${PROSE} mt-5`}>
+              <p>
+                Wir speichern die Daten, solange Ihr Benutzerkonto besteht.
+                Einzelne Spielprofile können Sie jederzeit in der
+                Profilverwaltung der Spiele löschen. Dabei werden Profil,
+                Lernfortschritt, Rundenergebnisse, Ligateilnahmen, Teilnahmen an
+                Chor-Challenges und Bestwerte gelöscht, und das Profil
+                verschwindet aus Ligen und Bestenlisten. Ergebnisse, die Sie
+                angemeldet, aber ohne Spielprofil erzielt haben, bleiben
+                gespeichert, bis Sie das Benutzerkonto löschen.
+              </p>
+              <p>
+                Eine Chor-Challenge kann die Person, die sie angelegt hat,
+                jederzeit löschen. Beendete Challenges löschen wir, sobald nach
+                Ablauf von 90 Tagen eine neue Challenge angelegt wird,
+                spätestens mit dem Benutzerkonto dieser Person.
+              </p>
+              <p>
+                Löschen Sie ein Spielprofil, wird auch sein Spielstand im
+                lokalen Speicher des dabei verwendeten Browsers gelöscht. Alle
+                übrigen Daten im lokalen Speicher, auch auf anderen Geräten,
+                bleiben dort, bis Sie sie über die Einstellungen des Browsers
+                löschen. Das gilt auch, wenn Sie Ihr Benutzerkonto löschen.
+              </p>
+            </div>
+          </div>
+        </Split>
+      </PageSection>
+
+      <PageSection labelledBy="nutzungsstatistik-heading" rule>
+        <Split
+          head={
+            <Heading id="nutzungsstatistik-heading" className="text-balance">
+              11. Nutzungsstatistik (Page View Tracking)
+            </Heading>
+          }
+          bodyClassName="mt-8 space-y-12"
+        >
+          <div>
+            <Heading as="h3" size="list" rule>
+              11.1 Erfassung von Seitenaufrufen
             </Heading>
             <div className={`${PROSE} mt-5`}>
               <p>
@@ -762,7 +972,7 @@ export default function DatenschutzPage() {
 
           <div>
             <Heading as="h3" size="list" rule>
-              10.2 Einwilligung
+              11.2 Einwilligung
             </Heading>
             <div className={`${PROSE} mt-5`}>
               <p>
@@ -803,7 +1013,7 @@ export default function DatenschutzPage() {
 
           <div>
             <Heading as="h3" size="list" rule>
-              10.3 Zweck der Verarbeitung
+              11.3 Zweck der Verarbeitung
             </Heading>
             <div className={`${PROSE} mt-5`}>
               <p>
@@ -819,7 +1029,7 @@ export default function DatenschutzPage() {
 
       <PageSection labelledBy="cookies-heading" rule>
         <Split
-          head={<Heading id="cookies-heading">11. Cookies</Heading>}
+          head={<Heading id="cookies-heading">12. Cookies</Heading>}
           bodyClassName="mt-8"
         >
           <div className={PROSE}>
@@ -873,12 +1083,21 @@ export default function DatenschutzPage() {
               </>,
             ]}
           />
+          <div className={`${PROSE} mt-5`}>
+            <p>
+              <strong className="font-semibold">Lokaler Speicher:</strong>{" "}
+              Unsere Spiele legen Spielstände, Ergebnisse, Einstellungen und das
+              gewählte Spielprofil im lokalen Speicher Ihres Browsers ab. Das
+              ist erforderlich, damit Sie ohne Anmeldung und ohne
+              Internetverbindung weiterspielen können.
+            </p>
+          </div>
         </Split>
       </PageSection>
 
       <PageSection labelledBy="session-heading" rule>
         <Split
-          head={<Heading id="session-heading">12. Session-Daten</Heading>}
+          head={<Heading id="session-heading">13. Session-Daten</Heading>}
           bodyClassName="mt-8"
         >
           <div className={PROSE}>
@@ -913,7 +1132,7 @@ export default function DatenschutzPage() {
         <Split
           head={
             <Heading id="ssl-heading" className="text-balance">
-              13. SSL- bzw. TLS-Verschlüsselung
+              14. SSL- bzw. TLS-Verschlüsselung
             </Heading>
           }
           bodyClassName="mt-8"
@@ -941,7 +1160,7 @@ export default function DatenschutzPage() {
         <Split
           head={
             <Heading id="rechte-heading" className="text-balance">
-              14. Ihre Rechte als betroffene Person
+              15. Ihre Rechte als betroffene Person
             </Heading>
           }
           bodyClassName="mt-8"
@@ -975,7 +1194,7 @@ export default function DatenschutzPage() {
 
       <PageSection labelledBy="speicherdauer-heading" rule>
         <Split
-          head={<Heading id="speicherdauer-heading">15. Speicherdauer</Heading>}
+          head={<Heading id="speicherdauer-heading">16. Speicherdauer</Heading>}
           bodyClassName="mt-8"
         >
           <div className={PROSE}>
@@ -996,12 +1215,12 @@ export default function DatenschutzPage() {
 
       <PageSection labelledBy="social-media-heading" rule>
         <Split
-          head={<Heading id="social-media-heading">16. Social Media</Heading>}
+          head={<Heading id="social-media-heading">17. Social Media</Heading>}
           bodyClassName="mt-8 space-y-12"
         >
           <div>
             <Heading as="h3" size="list" rule>
-              16.1 Social-Media-Plugins
+              17.1 Social-Media-Plugins
             </Heading>
             <div className={`${PROSE} mt-5`}>
               <p>
@@ -1017,7 +1236,7 @@ export default function DatenschutzPage() {
 
           <div>
             <Heading as="h3" size="list" rule>
-              16.2 Unsere Social-Media-Präsenzen
+              17.2 Unsere Social-Media-Präsenzen
             </Heading>
             <div className={`${PROSE} mt-5`}>
               <p>Wir sind auf folgenden Plattformen vertreten:</p>
@@ -1051,7 +1270,7 @@ export default function DatenschutzPage() {
         <Split
           head={
             <Heading id="aenderungen-heading" className="text-balance">
-              17. Änderungen dieser Datenschutzerklärung
+              18. Änderungen dieser Datenschutzerklärung
             </Heading>
           }
           bodyClassName="mt-8"
@@ -1114,7 +1333,7 @@ export default function DatenschutzPage() {
 
       <PageSection spacing="close" rule>
         <p className="text-dark dark:text-night-muted text-sm">
-          Stand dieser Datenschutzerklärung: Oktober 2026
+          Stand dieser Datenschutzerklärung: Dezember 2026
         </p>
       </PageSection>
     </PublicPage>

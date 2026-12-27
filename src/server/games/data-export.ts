@@ -62,7 +62,6 @@ export async function gameDataExport(db: Db, userId: string) {
         choirMembers: {
           orderBy: { joinedAt: "asc" },
           select: {
-            practised: true,
             joinedAt: true,
             challenge: { select: { name: true, endsAt: true } },
           },
@@ -92,8 +91,6 @@ export async function gameDataExport(db: Db, userId: string) {
       select: {
         code: true,
         name: true,
-        goalXp: true,
-        chorales: true,
         startsAt: true,
         endsAt: true,
       },
