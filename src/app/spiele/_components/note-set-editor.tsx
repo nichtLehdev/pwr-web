@@ -89,7 +89,7 @@ function saveErrorMessage(err: unknown): string {
     case "FORBIDDEN":
       return "Du kannst nur deine eigenen Sets bearbeiten.";
     case "BAD_REQUEST":
-      return "Eingaben ungültig — bitte Name und Notenauswahl prüfen.";
+      return "Da stimmt etwas nicht. Bitte prüfe Name und Notenauswahl.";
     case "NOT_FOUND":
       return "Das Set existiert nicht mehr.";
     default:
@@ -325,8 +325,8 @@ export function NoteSetEditor({
             </div>
           </div>
           <p className="text-dark dark:text-night-muted mb-3 text-xs leading-snug">
-            Jede Schreibweise ist ein eigener Eintrag — Es4, E4 und Eis4 lassen
-            sich getrennt wählen. Mindestens 2 Noten.
+            Es4, E4 und Eis4 wählst du einzeln aus. Ein Set braucht mindestens 2
+            Noten.
           </p>
 
           <div className="space-y-4">

@@ -82,30 +82,28 @@ export const INSTRUMENTS: InstrumentConfig[] = [
     label: "Trompete",
     shortLabel: "Tr.",
     clef: "treble",
-    description:
-      "Violinschlüssel — gleicher geschriebener Tonumfang wie z. B. Trompete in C oder B (nur Lesen).",
+    description: "Violinschlüssel, für Trompete in B oder C.",
   },
   {
     id: "horn_f",
     label: "Horn in F",
     shortLabel: "Hr. F",
     clef: "treble",
-    description:
-      "Violinschlüssel — geschriebene Notation (klingt eine Quinte tiefer); typischer Lese-Umfang für Horn.",
+    description: "Violinschlüssel, klingt eine Quinte tiefer als notiert.",
   },
   {
     id: "trombone",
     label: "Posaune",
     shortLabel: "Pos.",
     clef: "bass",
-    description: "Bassschlüssel, keine Transposition.",
+    description: "Bassschlüssel, klingt wie notiert.",
   },
   {
     id: "tuba",
     label: "Tuba",
     shortLabel: "Tu.",
     clef: "bass",
-    description: "Bassschlüssel, keine Transposition.",
+    description: "Bassschlüssel, klingt wie notiert.",
   },
 ];
 
@@ -115,39 +113,39 @@ export const DIFFICULTY_LABELS: Record<
 > = {
   beginner: {
     title: "Anfänger",
-    hint: "Grundtonumfang, keine Vorzeichen",
+    hint: "Die ersten Töne, ohne Vorzeichen",
   },
   intermediate: {
     title: "Mittel",
-    hint: "Mehr Lagen, keine Vorzeichen",
+    hint: "Mehr Töne, ohne Vorzeichen",
   },
   alto_beginner: {
     title: "Altschlüssel (Anfänger)",
-    hint: "Mittlerer Tonumfang, keine Vorzeichen",
+    hint: "Die ersten Töne, ohne Vorzeichen",
   },
   alto_intermediate: {
     title: "Altschlüssel (Mittel)",
-    hint: "Größerer Umfang, keine Vorzeichen",
+    hint: "Mehr Töne, ohne Vorzeichen",
   },
   tenor_beginner: {
     title: "Tenorschlüssel (Anfänger)",
-    hint: "Mittlerer Tonumfang, keine Vorzeichen",
+    hint: "Die ersten Töne, ohne Vorzeichen",
   },
   tenor_intermediate: {
     title: "Tenorschlüssel (Mittel)",
-    hint: "Größerer Umfang, keine Vorzeichen",
+    hint: "Mehr Töne, ohne Vorzeichen",
   },
   advanced: {
     title: "Fortgeschritten",
-    hint: "Großer Tonumfang mit Halbtönen (Cis, Des, Es …)",
+    hint: "Viele Töne mit Vorzeichen (Cis, Des, Es …)",
   },
   expert: {
     title: "Experte",
-    hint: "Violin- und Bassschlüssel wechseln; voller Umfang mit Vorzeichen",
+    hint: "Violin- und Bassschlüssel im Wechsel, alle Töne mit Vorzeichen",
   },
   hardcore: {
     title: "Hardcore",
-    hint: "Violin-, Bass-, Altschlüssel und Tenorschlüssel wechseln; voller Umfang mit Vorzeichen",
+    hint: "Alle vier Schlüssel im Wechsel, alle Töne mit Vorzeichen",
   },
 };
 
@@ -157,15 +155,15 @@ export const GAME_MODE_LABELS: Record<
 > = {
   learn: {
     title: "Lernen",
-    hint: "Erklärung nach jeder Note, kein Timer",
+    hint: "Ohne Zeitlimit, mit Erklärung zu jeder Note",
   },
   quiz: {
     title: "Quiz",
-    hint: "Timer + feste Rundenlänge, Auswertung",
+    hint: "Eine Runde auf Zeit mit Auswertung am Ende",
   },
   endless: {
     title: "Endlos",
-    hint: "Ohne Timer — nur Streak",
+    hint: "Wie viele schaffst du hintereinander?",
   },
 };
 

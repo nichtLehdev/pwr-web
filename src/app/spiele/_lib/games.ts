@@ -20,9 +20,9 @@ export const GAMES: readonly GameDefinition[] = [
     title: "Rhythmus",
     cardTitle: "Rhythmus-Training",
     cardDescription:
-      "Figuren nachspielen oder vom Notenband lesen, Einsatz und Notenlänge zählen: von der ersten Viertel bis zum 6/8-Takt",
+      "Spiel Rhythmen nach oder lies sie vom Notenband ab, von einfachen Vierteln bis zum 6/8-Takt",
     metaDescription:
-      "Rhythmus üben: Figuren im Metronom-Takt nachspielen oder vom laufenden Notenband lesen, in 15 Stufen bis zum 6/8-Takt.",
+      "Rhythmus üben: Rhythmen zum Metronom nachspielen oder vom Notenband ablesen, in 15 Stufen bis zum 6/8-Takt.",
     searchKeywords: [
       "rhythmus",
       "rhythmustraining",
@@ -39,9 +39,9 @@ export const GAMES: readonly GameDefinition[] = [
     title: "Rhythmus-Diktat",
     cardTitle: "Rhythmus-Diktat",
     cardDescription:
-      "Eine Figur hören und unter mehreren Notenbildern die richtige finden",
+      "Du hörst einen Rhythmus und suchst die passenden Noten dazu aus",
     metaDescription:
-      "Rhythmus-Diktat: Rhythmus hören und das passende Notenbild erkennen, in drei Schwierigkeitsstufen.",
+      "Rhythmus-Diktat: einen Rhythmus hören und die passenden Noten dazu finden.",
     searchKeywords: [
       "diktat",
       "rhythmusdiktat",
@@ -56,9 +56,9 @@ export const GAMES: readonly GameDefinition[] = [
     title: "Noten lesen",
     cardTitle: "Noten lesen",
     cardDescription:
-      "Einzelne Noten im Schlüssel erkennen — Instrument, Modus und Schwierigkeit wählbar",
+      "Wie heißt die Note? Du übst in dem Schlüssel, den dein Instrument braucht",
     metaDescription:
-      "Noten lesen üben: Tonnamen zum Violin- oder Bassschlüssel wählen — mit Schwierigkeitsstufen für Blechblasinstrumente.",
+      "Noten lesen üben im Violin- und Bassschlüssel, für Trompete, Horn, Posaune und Tuba.",
     searchKeywords: [
       "noten",
       "noten lesen",
@@ -75,9 +75,9 @@ export const GAMES: readonly GameDefinition[] = [
     title: "Griffe",
     cardTitle: "Griffe",
     cardDescription:
-      "Noten lesen und die passenden Ventile oder Zugpositionen wählen — mit Sofort-Feedback",
+      "Du siehst eine Note und drückst die Ventile oder stellst den Zug ein",
     metaDescription:
-      "Griffe üben: Note im System — Ventile oder Zugposition wählen, mit Merkhilfen und Modi für Blechblasinstrumente.",
+      "Griffe und Zugpositionen üben für Trompete, Horn, Tenorhorn, Posaune und Tuba.",
     searchKeywords: [
       "griffe",
       "grifftabelle",
@@ -96,9 +96,9 @@ export const GAMES: readonly GameDefinition[] = [
     title: "Notenwaage",
     cardTitle: "Notenwaage",
     cardDescription:
-      "Notenwerte auf der rechten Seite ergänzen, bis die Waage mit links genau ausgeglichen ist",
+      "Leg Noten auf die Waage, bis beide Seiten gleich schwer sind",
     metaDescription:
-      "Notenwerte ausgleichen: links vorgegeben, rechts auffüllen bis die Waage im Gleichgewicht ist.",
+      "Notenwerte üben: Noten und Pausen auf die Waage legen, bis beide Seiten gleich schwer sind.",
     searchKeywords: [
       "notenwaage",
       "notenwerte",
@@ -114,9 +114,9 @@ export const GAMES: readonly GameDefinition[] = [
     title: "Choräle-Raten",
     cardTitle: "Choräle-Raten",
     cardDescription:
-      "Erkenne den Choral an den ersten Takten, nach Noten oder nach Gehör, mit Bonus für Name und EG-Nummer",
+      "Welcher Choral ist das? Du siehst oder hörst nur die ersten Takte",
     metaDescription:
-      "Choräle-Raten: Die ersten Takte einer Melodie sehen oder hören und Name oder EG-Nummer erkennen, zur Auswahl oder zum Eintippen.",
+      "Choräle-Raten: die ersten Takte einer Melodie sehen oder hören und den Choral am Namen oder an der EG-Nummer erkennen.",
     searchKeywords: [
       "choräle",
       "choral",

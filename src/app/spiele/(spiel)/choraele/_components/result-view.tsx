@@ -87,7 +87,7 @@ export function ResultView({
           onClick={onSetup}
         >
           <SlidersHorizontal className="h-5 w-5" aria-hidden />
-          Setup ändern
+          Spielart ändern
         </Button>
       </div>
 

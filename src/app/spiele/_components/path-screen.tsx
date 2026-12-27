@@ -34,7 +34,7 @@ export function PathScreen<S extends PathStage>({
   head,
   below,
   modes,
-  challengeText = `Alles, was du bisher gelernt hast, drei Mal Puste. Schaffe ${CHALLENGE_PASS_PERCENT} %.`,
+  challengeText = `Alles, was du bisher gelernt hast. Du hast drei Mal Puste und brauchst ${CHALLENGE_PASS_PERCENT} %.`,
   tutorials,
   challengeTutorials = [],
   onStart,

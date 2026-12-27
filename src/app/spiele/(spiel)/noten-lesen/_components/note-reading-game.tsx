@@ -788,7 +788,7 @@ export function NoteReadingGame() {
       loseHeart.current();
     }
     setLearnLine(
-      `Zeit abgelaufen — richtig wäre: ${answerLabelForPitch(p)}. ${describeWrittenNote(p, clef)}`,
+      `Zeit abgelaufen. Richtig wäre ${answerLabelForPitch(p)}. ${describeWrittenNote(p, clef)}`,
     );
     advanceAfterAnswer(false);
   }, [
@@ -984,7 +984,7 @@ export function NoteReadingGame() {
         }
         if (mode === "learn") {
           setLearnLine(
-            `Richtig: ${answerLabelForPitch(p)} — ${describeWrittenNote(p, clef)}`,
+            `Richtig: ${answerLabelForPitch(p)}. ${describeWrittenNote(p, clef)}`,
           );
         } else {
           setLearnLine(null);
@@ -1000,7 +1000,7 @@ export function NoteReadingGame() {
           loseHeart.current();
         }
         setLearnLine(
-          `Falsch — richtig: ${answerLabelForPitch(p)}. ${describeWrittenNote(p, clef)}`,
+          `Richtig ist ${answerLabelForPitch(p)}. ${describeWrittenNote(p, clef)}`,
         );
         advanceAfterAnswer(false);
       }
@@ -1140,7 +1140,7 @@ export function NoteReadingGame() {
             <>
               <GameHead
                 title="Noten lesen"
-                text="Schau dir die Note an und finde schnell ihren Namen."
+                text="Du siehst eine Note und tippst auf ihren Namen."
               />
               <PathChoice
                 label="Instrument"
@@ -1368,14 +1368,7 @@ export function NoteReadingGame() {
               title={
                 flash === "correct" ? `${praiseFor(streak)}!` : "Leider falsch"
               }
-              text={
-                flash === "correct"
-                  ? null
-                  : learnLine?.replace(
-                      /^Falsch\s*[—–-]\s*richtig:/,
-                      "Richtig ist",
-                    )
-              }
+              text={flash === "correct" ? null : learnLine}
             />
           )}
 
@@ -1388,7 +1381,7 @@ export function NoteReadingGame() {
               /* Höhe nach Fensterhöhe — die Notenschrift wächst mit. */
               className="h-[clamp(9rem,30dvh,24rem)]"
               /* Positionsbeschreibung statt Tonname, sonst verrät das Label die Antwort. */
-              ariaLabel={`Notensystem — ${describeWrittenNote(pitch, clef)}`}
+              ariaLabel={`Notensystem, ${describeWrittenNote(pitch, clef)}`}
             />
             {/* Nicht nur Farbe: Icon + Text zum Flash (Farbenblindheit). */}
             {flash !== "none" && (
@@ -1482,7 +1475,7 @@ export function NoteReadingGame() {
                     <span className="text-ink dark:text-night-text font-bold">
                       {m.label}
                     </span>{" "}
-                    — {m.description}
+                    · {m.description}
                   </li>
                 ))}
               </ul>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ChoirPage } from "./_components/choir-page";
 
 export const metadata: Metadata = {
-  title: "Chor-Challenge",
+  title: "Chor-Wettbewerb",
   robots: { index: false },
 };
 

@@ -82,7 +82,7 @@ export function CalibrationView({
   };
 
   const message = {
-    idle: "Du hörst gleich gleichmäßige Klicks. Tippe genau dann, wenn du sie hörst, am besten mit dem Kopfhörer oder Lautsprecher, mit dem du auch spielst.",
+    idle: "Gleich hörst du Klicks in gleichem Abstand. Tippe genau dann, wenn du sie hörst, am besten mit dem Kopfhörer oder Lautsprecher, mit dem du auch spielst.",
     running: "Tippe mit, so genau du kannst …",
     scattered:
       "Die Tipps lagen zu weit auseinander. Versuch es noch einmal in Ruhe.",

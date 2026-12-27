@@ -581,7 +581,7 @@ export function FingeringGame() {
         setSetupHint(
           `Das Notenset „${customSet.name}" passt nicht zu ${griffeInstrumentLabel(
             id,
-          )} — Schwierigkeit zurückgesetzt.`,
+          )}. Du spielst jetzt wieder ohne Set.`,
         );
       } else {
         setSetupHint(
@@ -615,7 +615,7 @@ export function FingeringGame() {
         setSetupHint(
           `Dein gespeichertes Notenset passt nicht mehr zu ${griffeInstrumentLabel(
             instrument,
-          )} — Schwierigkeit zurückgesetzt.`,
+          )}. Du spielst jetzt wieder ohne Set.`,
         );
       }
       if (source === "link") stripSetParam();
@@ -635,8 +635,8 @@ export function FingeringGame() {
       } else {
         setSetupHint(
           notFound
-            ? "Dein gespeichertes Notenset gibt es nicht mehr — Schwierigkeit zurückgesetzt."
-            : "Dein gespeichertes Notenset konnte nicht geladen werden — Schwierigkeit zurückgesetzt.",
+            ? "Dein gespeichertes Notenset gibt es nicht mehr. Du spielst jetzt ohne Set."
+            : "Dein gespeichertes Notenset ließ sich nicht laden. Du spielst jetzt ohne Set.",
         );
       }
       setPendingSetResolve(null);
@@ -986,13 +986,13 @@ export function FingeringGame() {
           const allV = allValidFingeringsLine(instrument, p);
           setLearnLine(
             difficulty === "advanced"
-              ? `Richtig! — ${playerLabel}. Gültige Griffe: ${allV}`
+              ? `Richtig! ${playerLabel}. Gültige Griffe: ${allV}`
               : allV
-                ? `Richtig! — ${playerLabel}. Standard: ${allV}`
-                : `Richtig! — ${playerLabel}.`,
+                ? `Richtig! ${playerLabel}. Standard: ${allV}`
+                : `Richtig! ${playerLabel}.`,
           );
         } else if (difficulty === "advanced") {
-          setLearnLine(`Richtig! — ${playerLabel}`);
+          setLearnLine(`Richtig! ${playerLabel}`);
         } else {
           setLearnLine(null);
         }
@@ -1025,8 +1025,8 @@ export function FingeringGame() {
         const allV = allValidFingeringsLine(instrument, p);
         setLearnLine(
           difficulty === "advanced" && allV
-            ? `Richtig wäre: ${stdDisp} (alle: ${allV}). Merkhilfe: ${tip}`
-            : `Richtig wäre: ${stdDisp}. Merkhilfe: ${tip}`,
+            ? `Richtig wäre: ${stdDisp} (alle: ${allV}). Tipp: ${tip}`
+            : `Richtig wäre: ${stdDisp}. Tipp: ${tip}`,
         );
       }
       // Lernmodus pausiert in advanceAfterAnswer („Weiter“-Schritt) — Auflösung
@@ -1554,7 +1554,7 @@ export function FingeringGame() {
                 onClick={() => setSetupOpen((o) => !o)}
                 aria-expanded={setupOpen}
                 aria-controls="griffe-setup-panel"
-                aria-label={`Einstellungen ändern — ${insConfig?.label ?? ""}, ${difficultyLabel}, ${modeLabel}`}
+                aria-label={`Einstellungen ändern: ${insConfig?.label ?? ""}, ${difficultyLabel}, ${modeLabel}`}
                 className={cn(
                   "border-rule text-ink hover:bg-rule/25 dark:border-night-rule dark:text-night-text dark:hover:bg-night-raised inline-flex min-h-11 items-center gap-2 border px-3 py-2 text-sm font-bold transition-colors active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
                   GAME_FOCUS_RING,

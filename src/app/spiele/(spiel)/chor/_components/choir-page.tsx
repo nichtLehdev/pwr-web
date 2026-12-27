@@ -28,7 +28,7 @@ function CodeForm({ onCode }: { onCode: (code: string) => void }) {
         htmlFor="chor-code"
         className="text-ink dark:text-night-text font-bold"
       >
-        Code von eurem Chor
+        Hast du einen Code bekommen?
       </label>
       <div className="flex gap-2">
         <Input
@@ -86,9 +86,10 @@ export function ChoirPage() {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 pt-6 text-center">
         <Toni mood="idle" className="h-24 w-24" />
-        <p className={HEADING}>Chor-Challenges gibt es mit Anmeldung</p>
+        <p className={HEADING}>Zum Mitmachen bitte anmelden</p>
         <p className="text-dark dark:text-night-muted">
-          Dann seht ihr, wer in eurem Chor die meisten XP sammelt.
+          Im Chor-Wettbewerb übt ihr um die Wette. Wer am Ende die meisten XP
+          hat, gewinnt.
         </p>
         <GameDock>
           <Link
@@ -105,7 +106,7 @@ export function ChoirPage() {
   if (creating) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
-        <h2 className={HEADING}>Challenge anlegen</h2>
+        <h2 className={HEADING}>Neuer Wettbewerb</h2>
         <CreateForm
           onCancel={() => setCreating(false)}
           onCreated={() => {
@@ -140,7 +141,7 @@ export function ChoirPage() {
 
       {list.isError && (
         <p role="alert" className="text-center font-bold">
-          Deine Challenges lassen sich gerade nicht laden.
+          Deine Wettbewerbe lassen sich gerade nicht laden.
         </p>
       )}
       {others.map((challenge) => (
@@ -154,10 +155,10 @@ export function ChoirPage() {
       <CodeForm onCode={(next) => router.push(`/spiele/chor?code=${next}`)} />
 
       <div className="flex flex-col gap-2">
-        <h2 className={HEADING}>Für deinen Chor</h2>
+        <h2 className={HEADING}>Selbst einen starten</h2>
         <p className="text-dark dark:text-night-muted">
-          Leg eine Challenge an und gib den Code in der Probe weiter. Wer
-          sammelt bis zum Ende die meisten XP?
+          Du bekommst einen Code, den du in der Probe weitergibst. Wer am Ende
+          die meisten XP hat, gewinnt.
         </p>
         <Button
           type="button"
@@ -165,7 +166,7 @@ export function ChoirPage() {
           size="lg"
           onClick={() => setCreating(true)}
         >
-          Challenge anlegen
+          Wettbewerb starten
         </Button>
       </div>
     </div>

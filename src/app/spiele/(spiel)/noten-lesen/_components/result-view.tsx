@@ -54,7 +54,7 @@ export function NoteReadingResultView({
               <span className="text-ink dark:text-night-text font-bold">
                 {m.label}
               </span>{" "}
-              — {m.description}
+              · {m.description}
             </li>
           ))}
         </ul>

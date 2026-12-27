@@ -258,7 +258,7 @@ export function DictationGame() {
           head={
             <GameHead
               title="Rhythmus-Diktat"
-              text={`Hör genau hin und finde die passenden Noten. Sofort richtig gibt ${POINTS_FIRST_TRY} Punkte, beim zweiten Versuch ${POINTS_SECOND_TRY}.`}
+              text={`Hör genau hin und finde die passenden Noten. Beim ersten Versuch gibt es ${POINTS_FIRST_TRY} Punkte, beim zweiten ${POINTS_SECOND_TRY}.`}
               weltTitle="Spitz die Ohren!"
               aside={<SoundToggle rewards={false} />}
             />

@@ -37,7 +37,7 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
       stage(
         "halbe-viertel",
         "Halbe und Viertel",
-        "Die Waage verrät dir alles",
+        "Probier aus, was gleich schwer ist",
         {
           values: ["half", "quarter"],
           left: [1, 2],
@@ -85,7 +85,7 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
           text: "Eine Viertel wiegt so viel wie zwei Achtel.",
         },
       }),
-      stage("achtel-mehr", "Mehr Achtel", "Mehr Felder, mehr Möglichkeiten", {
+      stage("achtel-mehr", "Mehr Achtel", "Jetzt mit mehr Feldern", {
         values: ["half", "quarter", "eighth"],
         left: [1, 3],
         right: [3, 5],
@@ -102,7 +102,7 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
     title: "Punktierte Noten",
     hint: "Der Punkt macht eine Note um die Hälfte schwerer.",
     stages: [
-      stage("punkt-halbe", "Punktierte Halbe", "Ein Punkt, und sie wächst", {
+      stage("punkt-halbe", "Punktierte Halbe", "So schwer wie drei Viertel", {
         values: ["dottedHalf", "half", "quarter"],
         left: [1, 2],
         right: [2, 4],
@@ -116,7 +116,7 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
       stage(
         "punkt-viertel",
         "Punktierte Viertel",
-        "Dasselbe eine Nummer kleiner",
+        "So schwer wie drei Achtel",
         {
           values: ["dottedQuarter", "quarter", "eighth"],
           left: [1, 2],
@@ -147,7 +147,7 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
     title: "Pausen",
     hint: "Pausen wiegen genauso viel wie ihre Noten.",
     stages: [
-      stage("viertelpause", "Die Viertelpause", "Stille wiegt auch etwas", {
+      stage("viertelpause", "Die Viertelpause", "So schwer wie eine Viertel", {
         values: ["half", "quarter", "restQuarter"],
         left: [1, 2],
         right: [2, 4],
@@ -158,7 +158,7 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
           text: "Eine Viertelpause wiegt so viel wie eine Viertel.",
         },
       }),
-      stage("achtelpause", "Die Achtelpause", "Die kleine Schwester", {
+      stage("achtelpause", "Die Achtelpause", "So schwer wie eine Achtel", {
         values: ["quarter", "eighth", "restQuarter", "restEighth"],
         left: [1, 2],
         right: [2, 4],
@@ -170,7 +170,7 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
           text: "Eine Achtelpause wiegt so viel wie eine Achtel.",
         },
       }),
-      stage("pausen-alle", "Noten und Pausen", "Lies genau, was verlangt ist", {
+      stage("pausen-alle", "Noten und Pausen", "Beides gemischt", {
         values: [
           "half",
           "dottedQuarter",
@@ -187,7 +187,7 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
   },
   {
     title: "Sechzehntel",
-    hint: "Jetzt wird es ganz leicht und ganz genau.",
+    hint: "Vier davon wiegen so viel wie eine Viertel.",
     stages: [
       stage("sechzehntel", "Die Sechzehntel", "Zwei davon für eine Achtel", {
         values: ["quarter", "eighth", "sixteenth"],
@@ -200,52 +200,67 @@ export const WAAGE_PATH = createLearningPath<WaageStage>([
           text: "Eine Achtel wiegt so viel wie zwei Sechzehntel.",
         },
       }),
-      stage("punkt-achtel", "Punktierte Achtel", "Der Punkt wirkt auch hier", {
-        values: ["quarter", "dottedEighth", "eighth", "sixteenth"],
-        left: [1, 2],
-        right: [2, 4],
-        focus: "dottedEighth",
-        lesson: {
-          heavy: ["dottedEighth"],
-          light: ["eighth", "sixteenth"],
-          text: "Eine punktierte Achtel wiegt so viel wie eine Achtel und eine Sechzehntel.",
+      stage(
+        "punkt-achtel",
+        "Punktierte Achtel",
+        "So schwer wie drei Sechzehntel",
+        {
+          values: ["quarter", "dottedEighth", "eighth", "sixteenth"],
+          left: [1, 2],
+          right: [2, 4],
+          focus: "dottedEighth",
+          lesson: {
+            heavy: ["dottedEighth"],
+            light: ["eighth", "sixteenth"],
+            text: "Eine punktierte Achtel wiegt so viel wie eine Achtel und eine Sechzehntel.",
+          },
         },
-      }),
-      stage("sechzehntelpause", "Sechzehntelpause", "Die kleinste Pause", {
-        values: [
-          "quarter",
-          "eighth",
-          "sixteenth",
-          "restEighth",
-          "restSixteenth",
-        ],
-        left: [1, 2],
-        right: [3, 5],
-        focus: "restSixteenth",
-        restChance: 0.6,
-        lesson: {
-          heavy: ["restSixteenth"],
-          light: ["sixteenth"],
-          text: "Eine Sechzehntelpause wiegt so viel wie eine Sechzehntel.",
+      ),
+      stage(
+        "sechzehntelpause",
+        "Sechzehntelpause",
+        "So schwer wie eine Sechzehntel",
+        {
+          values: [
+            "quarter",
+            "eighth",
+            "sixteenth",
+            "restEighth",
+            "restSixteenth",
+          ],
+          left: [1, 2],
+          right: [3, 5],
+          focus: "restSixteenth",
+          restChance: 0.6,
+          lesson: {
+            heavy: ["restSixteenth"],
+            light: ["sixteenth"],
+            text: "Eine Sechzehntelpause wiegt so viel wie eine Sechzehntel.",
+          },
         },
-      }),
+      ),
     ],
   },
   {
     title: "Für Profis",
-    hint: "Alles, was die Notenschrift hergibt.",
+    hint: "Alle Notenwerte bis zur 32tel.",
     stages: [
-      stage("zweiunddreissigstel", "Die 32tel", "Leichter geht es nicht", {
-        values: ["eighth", "dottedSixteenth", "sixteenth", "thirtySecond"],
-        left: [1, 2],
-        right: [2, 4],
-        focus: "thirtySecond",
-        lesson: {
-          heavy: ["sixteenth"],
-          light: ["thirtySecond", "thirtySecond"],
-          text: "Eine Sechzehntel wiegt so viel wie zwei 32tel.",
+      stage(
+        "zweiunddreissigstel",
+        "Die 32tel",
+        "Zwei davon für eine Sechzehntel",
+        {
+          values: ["eighth", "dottedSixteenth", "sixteenth", "thirtySecond"],
+          left: [1, 2],
+          right: [2, 4],
+          focus: "thirtySecond",
+          lesson: {
+            heavy: ["sixteenth"],
+            light: ["thirtySecond", "thirtySecond"],
+            text: "Eine Sechzehntel wiegt so viel wie zwei 32tel.",
+          },
         },
-      }),
+      ),
       stage(
         "alles",
         "Alles zusammen",
