@@ -2,9 +2,7 @@ import { weekEndOf, weekStartOf } from "./leagues";
 
 export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // ohne I/L/O/0/1
 export const CODE_LENGTH = 6;
-export const XP_GOALS = [500, 1000, 2500, 5000, 10000] as const;
 export const CHALLENGE_WEEKS = [1, 2, 4] as const;
-export const MAX_CHORALES = 5;
 export const NAME_MAX = 60;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -35,28 +33,34 @@ export function lastDay(endsAt: Date): Date {
   return new Date(endsAt.getTime() - DAY_MS / 2);
 }
 
+export type ChallengePlayer = {
+  key: string;
+  name: string;
+  color: string;
+  xp: number;
+  /** Bei gleich vielen XP derselbe Platz. */
+  place: number;
+  isMe: boolean;
+};
+
 export type ChallengeView = {
   id: string;
   code: string;
   name: string;
-  goalXp: number | null;
-  /** Alle zusammen. Was Einzelne beigetragen haben, sieht nur jede:r selbst. */
-  xp: number;
   members: number;
-  chorales: { id: string; known: number; knownByMe: boolean }[];
+  /** Nur für Mitmachende, und ohne Profile, die nicht in Ranglisten stehen wollen. */
+  table: ChallengePlayer[] | null;
+  myXp: number;
   endsAt: string;
   over: boolean;
   isOwner: boolean;
   joined: boolean;
-  myXp: number;
 };
 
-/** 0 bis 100: XP gegen das Ziel, sonst geübte Choräle aller Mitmachenden. */
-export function challengePercent(view: ChallengeView): number {
-  const target = view.goalXp ?? view.members * view.chorales.length;
-  if (target === 0) return 0;
-  const done = view.goalXp
-    ? view.xp
-    : view.chorales.reduce((sum, c) => sum + c.known, 0);
-  return Math.min(100, Math.floor((100 * done) / target));
+/** Die Spitze und die eigene Zeile, damit ein großer Chor nicht die Seite füllt. */
+export function shortTable(
+  table: ChallengePlayer[],
+  top: number,
+): ChallengePlayer[] {
+  return table.filter((player, index) => index < top || player.isMe);
 }
