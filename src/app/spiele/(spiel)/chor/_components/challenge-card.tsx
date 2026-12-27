@@ -24,10 +24,10 @@ function ShareCode({ challenge }: { challenge: ChallengeView }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = `${window.location.origin}/spiele/chor?code=${challenge.code}`;
-    const text = `Mach mit bei „${challenge.name}“! Code: ${displayCode(challenge.code)}`;
+    const text = `Wir üben um die Wette: „${challenge.name}“. Mach mit! Der Code ist ${displayCode(challenge.code)}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "Chor-Challenge", text, url });
+        await navigator.share({ title: "Chor-Wettbewerb", text, url });
         return;
       }
       await navigator.clipboard.writeText(`${text}\n${url}`);
@@ -102,7 +102,9 @@ function XpTable({ table, over }: { table: ChallengePlayer[]; over: boolean }) {
         </button>
       )}
       {table.length > 1 && (
-        <p className={MUTED}>Zusammen {total.toLocaleString("de-DE")} XP</p>
+        <p className={MUTED}>
+          Alle zusammen: {total.toLocaleString("de-DE")} XP
+        </p>
       )}
     </div>
   );
@@ -132,10 +134,10 @@ export function ChallengeCard({
         <p className={MUTED}>
           {challengeEndLabel(challenge)} ·{" "}
           {challenge.members === 0
-            ? "Noch macht niemand mit"
+            ? "Noch ist niemand dabei"
             : challenge.members === 1
-              ? "1 macht mit"
-              : `${challenge.members} machen mit`}
+              ? "1 ist dabei"
+              : `${challenge.members} sind dabei`}
         </p>
       </div>
 
@@ -171,8 +173,8 @@ export function ChallengeCard({
               </Button>
               <p className={MUTED}>
                 {hidden
-                  ? "Dein Profil ist ausgeblendet. Du siehst die Tabelle, stehst aber selbst nicht drin."
-                  : "Alle, die mitmachen, sehen deinen Spielnamen, deine Farbe und deine XP seit dem Start der Challenge."}
+                  ? "Dein Profil ist ausgeblendet. Du kannst mitmachen, stehst aber nicht in der Tabelle."
+                  : "Die anderen sehen deinen Spielnamen, deine Farbe und wie viele XP du seit dem Start gesammelt hast."}
               </p>
             </div>
           ) : (
@@ -180,7 +182,7 @@ export function ChallengeCard({
               href="/spiele/profile"
               className="text-primary-ink dark:text-primary inline-flex min-h-11 items-center font-bold"
             >
-              Wähl ein Profil, um mitzumachen
+              Zum Mitmachen erst ein Profil wählen
             </Link>
           )}
           <ShareCode challenge={challenge} />
@@ -202,8 +204,8 @@ export function ChallengeCard({
         <div className="flex flex-col gap-2">
           <p className="font-bold">
             {asking === "remove"
-              ? "Für alle löschen? Das lässt sich nicht rückgängig machen."
-              : "Aussteigen? Du stehst dann nicht mehr in der Tabelle."}
+              ? "Wirklich löschen? Dann ist der Wettbewerb für alle weg."
+              : "Wirklich aussteigen? Dann stehst du nicht mehr in der Tabelle."}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -248,7 +250,7 @@ export function ChallengeCard({
                 className={`${MUTED} min-h-11 font-bold underline`}
                 onClick={() => setAsking("remove")}
               >
-                Challenge löschen
+                Wettbewerb löschen
               </button>
             )}
           </div>

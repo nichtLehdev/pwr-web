@@ -79,7 +79,8 @@ export function CreateForm({
           className="min-h-12 text-base"
         />
         <p id="chor-name-hinweis" className={HINT}>
-          Sehen alle, die den Code haben. Bitte keine Namen von Personen.
+          Den Namen sehen alle, die den Code haben. Schreib deshalb bitte keine
+          Personennamen hinein.
         </p>
       </div>
 
@@ -102,7 +103,7 @@ export function CreateForm({
             </Choice>
           ))}
         </div>
-        <p className={HINT}>Gezählt wird ab jetzt. Es zählen alle Spiele.</p>
+        <p className={HINT}>Ab jetzt zählen die XP aus allen Spielen.</p>
       </div>
 
       {create.error && (
@@ -126,7 +127,7 @@ export function CreateForm({
           className="spiel-action"
           disabled={!ready || create.isPending}
         >
-          Anlegen
+          Starten
         </Button>
       </div>
     </form>

@@ -182,8 +182,7 @@ export function InstrumentSelector({
           {extraOpen && (
             <div className="border-rule dark:border-night-rule space-y-2 border-t p-3">
               <p className="text-dark dark:text-night-muted text-center text-[11px] leading-snug">
-                Altschlüssel und Tenorschlüssel (Anfänger/Mittel) sowie Hardcore
-                — ohne Instrumentwahl.
+                Hier wählst du kein Instrument, nur den Schlüssel.
               </p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3 md:gap-3">
                 {DIFFICULTY_ORDER_EXTRA.map((id) => {
@@ -225,7 +224,7 @@ export function InstrumentSelector({
                 ? `Eigenes Set · ${customSet.noteCount === 1 ? "1 Note" : `${customSet.noteCount} Noten`}`
                 : customPending
                   ? "Lädt …"
-                  : "Notenset aus der öffentlichen Bibliothek wählen"
+                  : "Such dir ein Notenset aus der Bibliothek aus"
             }
             active={customActive}
             disabled={customPending != null}

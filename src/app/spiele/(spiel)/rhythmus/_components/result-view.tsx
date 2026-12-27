@@ -271,8 +271,8 @@ export function ResultView({
             </div>
             {description && <p className="sr-only">{description}</p>}
             <p className="text-dark dark:text-night-muted text-sm">
-              Die schwierigste Stelle der Runde: oben dein Spiel in Messing,
-              darunter grau die Vorlage. Liegen sie übereinander, passt es.
+              Das war die schwierigste Stelle. Oben in Messing siehst du, was du
+              gespielt hast, darunter in Grau, wie es sein soll.
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <Button

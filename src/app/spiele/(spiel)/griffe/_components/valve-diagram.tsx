@@ -84,9 +84,9 @@ export function ValveDiagram({
               aria-label={
                 revealing
                   ? isCorrect
-                    ? `Ventil ${n} — richtiger Griff`
+                    ? `Ventil ${n}, richtiger Griff`
                     : isPlayerWrong
-                      ? `Ventil ${n} — deine Eingabe, falsch`
+                      ? `Ventil ${n}, deine Eingabe, falsch`
                       : `Ventil ${n}`
                   : `Ventil ${n}`
               }

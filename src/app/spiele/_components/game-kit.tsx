@@ -185,7 +185,7 @@ export function SoundToggle({ rewards = true }: { rewards?: boolean }) {
                 Spielklänge
               </span>
               <span className="text-dark dark:text-night-muted -mt-1 text-sm">
-                Kurze Töne bei richtig, falsch und für die Sterne.
+                Töne für richtige und falsche Antworten und für die Sterne.
               </span>
               <div className="flex gap-2" role="group" aria-label="Spielklänge">
                 {(

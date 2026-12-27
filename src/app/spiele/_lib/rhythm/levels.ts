@@ -41,7 +41,7 @@ export const LEVELS: readonly Level[] = [
   {
     id: "viertel-halbe",
     title: "Viertel und Halbe",
-    hint: "Der erste Puls: halte die Halben zwei Schläge lang",
+    hint: "Halte die Halben zwei Schläge lang",
     group: "Grundlagen",
     meters: [FOUR],
     cells: [Q, { pattern: "h", weight: 2, focus: true }],
@@ -54,7 +54,7 @@ export const LEVELS: readonly Level[] = [
   {
     id: "ganze-pausen",
     title: "Ganze und Pausen",
-    hint: "Lange Töne aushalten, in der Pause wirklich loslassen",
+    hint: "Lange Töne aushalten und in der Pause loslassen",
     group: "Grundlagen",
     meters: [FOUR],
     cells: [
@@ -106,7 +106,7 @@ export const LEVELS: readonly Level[] = [
   {
     id: "achtelpausen",
     title: "Achtelpausen",
-    hint: "Einsatz zwischen den Schlägen: der Puls läuft weiter",
+    hint: "Du setzt zwischen den Schlägen ein",
     group: "Achtel",
     meters: [FOUR, THREE],
     cells: [
@@ -124,7 +124,7 @@ export const LEVELS: readonly Level[] = [
   {
     id: "punktiert",
     title: "Punktierte Viertel",
-    hint: "Lang, und die Achtel kommt erst kurz vor dem nächsten Schlag",
+    hint: "Die Achtel kommt erst kurz vor dem nächsten Schlag",
     group: "Achtel",
     meters: [FOUR],
     cells: [
@@ -207,7 +207,7 @@ export const LEVELS: readonly Level[] = [
   {
     id: "sechzehntel-synkopen",
     title: "Sechzehntel-Synkopen",
-    hint: "Die kurze Note zuerst, Einsätze auf der Zwei von Vier",
+    hint: "Die kurze Note kommt zuerst, die längere danach",
     group: "Sechzehntel",
     meters: [FOUR],
     cells: [
@@ -259,7 +259,7 @@ export const LEVELS: readonly Level[] = [
   {
     id: "sechsachtel-sechzehntel",
     title: "6/8 mit Sechzehnteln",
-    hint: "Der Siciliano-Schwung und seine Verwandten",
+    hint: "Punktierte Rhythmen wie im Siciliano",
     group: "Triolen und 6/8",
     meters: [SIX],
     cells: [
