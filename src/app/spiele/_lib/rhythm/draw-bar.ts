@@ -225,6 +225,8 @@ export function drawBar(
   svg.style.width = "100%";
   svg.style.height = "100%";
   svg.style.display = "block";
+  // Auch das Elternelement bekommt eine feste Breite, untereinander läuft der Takt sonst über.
+  host.style.width = "";
 
   const xForTick = (tick: number) =>
     prefixWidth + BAR_LEAD + tick * PX_PER_TICK;
