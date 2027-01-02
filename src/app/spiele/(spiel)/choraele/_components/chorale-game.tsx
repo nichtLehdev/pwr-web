@@ -40,13 +40,16 @@ import {
 } from "../_lib/records";
 import {
   advance,
+  barTimeMs,
   BONUS_POINTS,
   FULL_POINTS,
+  guessTimeMs,
   LIVES,
   pickNumberOptions,
   pickOptions,
   pointsFor,
   START_PROGRESS,
+  TIME_LIMITS_MS,
   TYPING_ATTEMPTS,
   type Progress,
 } from "../_lib/round";
@@ -56,6 +59,7 @@ import { CountUp } from "./count-up";
 import { ListenPanel } from "./listen-panel";
 import { MelodyStaffLoader } from "./melody-staff-loader";
 import { ResultView, type PlayedSong } from "./result-view";
+import { TimeBar, useCountdown } from "./time-bar";
 import { SetupView } from "./setup-view";
 import { useMelodyPlayer } from "./use-melody-player";
 import { useRankedRun } from "./use-ranked-run";
@@ -80,6 +84,10 @@ type Question = {
   message: string | null;
   /** Hinweis, wenn gerade mehr Antworten dazugekommen sind. */
   levelUp: boolean;
+  /** Bis wann geantwortet sein muss (`Date.now()`) und wie lang die Spanne insgesamt ist. */
+  deadline: number;
+  limitMs: number;
+  timedOut: boolean;
 };
 
 /** So lange bleibt die Auswahl nach dem Tippen stehen, damit man sieht, was stimmte. */
@@ -93,6 +101,7 @@ function newQuestion(
   levelUp = false,
 ): Question {
   const choosing = settings.mode === "auswahl";
+  const limitMs = guessTimeMs(settings.mode, settings.byEar);
   return {
     song,
     options: choosing ? pickOptions(song, pool, step, Math.random) : [],
@@ -107,6 +116,9 @@ function newQuestion(
     bonus: null,
     message: null,
     levelUp,
+    deadline: Date.now() + limitMs,
+    limitMs,
+    timedOut: false,
   };
 }
 
@@ -293,8 +305,11 @@ export function ChoraleGame() {
       return;
     }
     setText("");
+    const limitMs = TIME_LIMITS_MS[settings.mode].bonus;
     setQuestion({
       ...base,
+      deadline: Date.now() + limitMs,
+      limitMs,
       correct: true,
       points,
       stage: "bonus",
@@ -311,9 +326,39 @@ export function ChoraleGame() {
     });
   };
 
+  /** Abgelaufene Zeit zählt wie „Weiß ich nicht“. */
+  const expire = () => {
+    if (!question || question.stage === "solved") return;
+    sounds.wrong();
+    if (question.stage === "bonus") {
+      solve(question, {
+        bonus: "missed",
+        points: question.points,
+        timedOut: true,
+      });
+    } else {
+      solve(question, { correct: false, points: 0, timedOut: true });
+    }
+  };
+  /** Steht die getippte Auswahl noch, ruht die Uhr. */
+  const secondsLeft = useCountdown(
+    phase === "play" &&
+      question &&
+      question.stage !== "solved" &&
+      pickedId === null
+      ? question.deadline
+      : null,
+    expire,
+  );
+
   const submitText = (event: FormEvent) => {
     event.preventDefault();
     if (!question || text.trim() === "") return;
+    // Im Hintergrund-Tab hinkt die Uhr; zu spät bleibt zu spät.
+    if (Date.now() > question.deadline) {
+      expire();
+      return;
+    }
 
     if (question.stage === "bonus") {
       if (question.bonusFor === "number") {
@@ -556,8 +601,10 @@ export function ChoraleGame() {
           <div className="choral-auftritt">
             <p className="text-dark dark:text-night-muted text-sm font-bold md:text-base">
               {question.correct
-                ? `Richtig! +${question.points} Punkte${question.bonus === "won" ? " mit Bonus" : question.bonus === "missed" ? ", leider ohne Bonus" : ""}`
-                : "Leider nicht erkannt. Das war:"}
+                ? `Richtig! +${question.points} Punkte${question.bonus === "won" ? " mit Bonus" : question.bonus === "missed" ? (question.timedOut ? ", die Zeit für den Bonus ist um" : ", leider ohne Bonus") : ""}`
+                : question.timedOut
+                  ? "Die Zeit ist um. Das war:"
+                  : "Leider nicht erkannt. Das war:"}
             </p>
             <h2 className="text-ink dark:text-night-text mt-1 text-xl font-bold md:text-2xl">
               {song.title}
@@ -571,6 +618,14 @@ export function ChoraleGame() {
           </div>
         )}
       </div>
+
+      {!solved && secondsLeft !== null && (
+        <TimeBar
+          key={`${song.id}-${question.stage}`}
+          secondsLeft={secondsLeft}
+          limitMs={question.limitMs}
+        />
+      )}
 
       {settings.byEar && !solved ? (
         <ListenPanel
@@ -619,7 +674,13 @@ export function ChoraleGame() {
               pickedId !== null || !hasMoreBars(song, question.shownBars)
             }
             onClick={() => {
-              setQuestion({ ...question, shownBars: question.shownBars + 1 });
+              const extra = barTimeMs(question.shownBars + 1);
+              setQuestion({
+                ...question,
+                shownBars: question.shownBars + 1,
+                deadline: question.deadline + extra,
+                limitMs: question.limitMs + extra,
+              });
               if (settings.byEar) playOpening(song, question.shownBars + 1);
               inputRef.current?.focus();
             }}
