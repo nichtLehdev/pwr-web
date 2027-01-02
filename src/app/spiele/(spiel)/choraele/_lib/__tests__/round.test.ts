@@ -1,9 +1,13 @@
+import { OPENING_BARS } from "../catalogue";
 import { describe, expect, it } from "@jest/globals";
 import { CATALOGUE, sameOpening, songPool } from "../catalogue";
 import { toneSequence } from "../playback";
 import { readStored, recordKey } from "../records";
 import {
   advance,
+  barTimeMs,
+  EXTRA_BAR_MS,
+  guessTimeMs,
   OPTION_STEPS,
   pickNumberOptions,
   pickOptions,
@@ -112,5 +116,21 @@ describe("Gespeichertes", () => {
       recordKey({ mode: "auswahl", extras, byEar });
     expect(key(true, false)).toBe("auswahl-extra");
     expect(key(false, true)).toBe("auswahl-gehoer");
+  });
+});
+
+describe("Bedenkzeit", () => {
+  it("gibt nach Gehör und beim Eintippen mehr Zeit", () => {
+    expect(guessTimeMs("auswahl", true)).toBeGreaterThan(
+      guessTimeMs("auswahl", false),
+    );
+    expect(guessTimeMs("eintippen", false)).toBeGreaterThan(
+      guessTimeMs("auswahl", false),
+    );
+  });
+
+  it("verlängert nur für die ersten zusätzlichen Takte", () => {
+    const extra = [1, 2, 3, 4, 5].map((n) => barTimeMs(OPENING_BARS + n));
+    expect(extra).toEqual([EXTRA_BAR_MS, EXTRA_BAR_MS, EXTRA_BAR_MS, 0, 0]);
   });
 });

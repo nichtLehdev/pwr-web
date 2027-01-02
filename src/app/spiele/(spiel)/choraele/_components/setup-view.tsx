@@ -8,7 +8,7 @@ import { SoundToggle } from "../../../_components/game-kit";
 import { GAME_FOCUS_RING } from "../../../_lib/focus-ring";
 import { EXTRA_COUNT, HYMNAL_COUNT } from "../_lib/catalogue";
 import { recordKey, type Records } from "../_lib/records";
-import { LIVES, TYPING_ROUND } from "../_lib/round";
+import { LIVES, TIME_LIMITS_MS, TYPING_ROUND } from "../_lib/round";
 import type { GameSettings } from "../_lib/types";
 
 type Props = {
@@ -103,20 +103,20 @@ export function SetupView({
         <p className="text-dark dark:text-night-muted mx-auto mt-2 max-w-xl text-sm md:text-base">
           Du siehst oder hörst die ersten Takte einer Melodie. Welcher Choral
           ist das? Je weniger Takte du brauchst, desto mehr Punkte bekommst du.
-          Wer Name und EG-Nummer kennt, bekommt einen Bonus.
+          Wer Name und EG-Nummer kennt, bekommt einen Bonus. Die Zeit läuft mit.
         </p>
       </div>
 
       <Group title="Spielart">
         <ChoiceCard
           title="Auswahl"
-          hint={`${LIVES} Leben, und es werden immer mehr Antworten`}
+          hint={`${LIVES} Leben, immer mehr Antworten, ${TIME_LIMITS_MS.auswahl.guess / 1000} Sekunden je Lied`}
           selected={settings.mode === "auswahl"}
           onSelect={() => onChange({ ...settings, mode: "auswahl" })}
         />
         <ChoiceCard
           title="Eintippen"
-          hint={`${TYPING_ROUND} Choräle, Name oder EG-Nummer eingeben`}
+          hint={`${TYPING_ROUND} Choräle eintippen, ${TIME_LIMITS_MS.eintippen.guess / 1000} Sekunden je Lied`}
           selected={settings.mode === "eintippen"}
           onSelect={() => onChange({ ...settings, mode: "eintippen" })}
         />

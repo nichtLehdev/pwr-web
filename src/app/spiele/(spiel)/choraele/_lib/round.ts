@@ -13,6 +13,29 @@ export const LIVES = 3;
 export const TYPING_ROUND = 10;
 export const TYPING_ATTEMPTS = 3;
 
+/** Bedenkzeit je Lied und Bonusfrage: zum Nachschlagen soll sie nicht reichen. */
+export const TIME_LIMITS_MS = {
+  auswahl: { guess: 15_000, bonus: 8_000 },
+  eintippen: { guess: 30_000, bonus: 12_000 },
+} as const;
+/** Nach Gehör muss der Anfang erst erklingen. */
+export const BY_EAR_EXTRA_MS = 5_000;
+export const EXTRA_BAR_MS = 3_000;
+/** Danach bringt „Noch ein Takt“ keine Zeit mehr, sonst ließe sie sich strecken. */
+const TIMED_EXTRA_BARS = 3;
+
+export function guessTimeMs(
+  mode: keyof typeof TIME_LIMITS_MS,
+  byEar: boolean,
+): number {
+  return TIME_LIMITS_MS[mode].guess + (byEar ? BY_EAR_EXTRA_MS : 0);
+}
+
+/** Zeit, die der gerade aufgedeckte Takt dazugibt. */
+export function barTimeMs(shownBars: number): number {
+  return shownBars - OPENING_BARS <= TIMED_EXTRA_BARS ? EXTRA_BAR_MS : 0;
+}
+
 export const FULL_POINTS = 100;
 export const BONUS_POINTS = 50;
 const POINTS_PER_HELP = 20;
