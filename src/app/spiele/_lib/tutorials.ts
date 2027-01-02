@@ -27,6 +27,8 @@ export type TutorialDemo =
   | "dictation"
   | "higher-lower"
   | "same-tone"
+  | "lower-tone"
+  | "two-tones"
   | "step-leap"
   | "interval";
 
@@ -334,7 +336,7 @@ export const TUTORIALS = {
       title: "Jetzt geht es runter",
       text: "Dieselben Abstände wie bisher, aber der zweite Ton ist der tiefere.",
       mood: "listen",
-      demo: "higher-lower",
+      demo: "lower-tone",
     },
   ],
   "gehoer-zusammen": [
@@ -342,7 +344,7 @@ export const TUTORIALS = {
       title: "Beide zugleich",
       text: "Jetzt klingen beide Töne gleichzeitig. Hör, wie weit sie auseinander liegen und ob sie sich reiben.",
       mood: "listen",
-      demo: "higher-lower",
+      demo: "two-tones",
     },
   ],
   "gehoer-schritt": [
