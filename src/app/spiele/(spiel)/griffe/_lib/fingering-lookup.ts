@@ -63,7 +63,7 @@ const TRUMPET_BY_MIDI: Partial<Record<number, FingeringEntry>> = {
   // 74 — Stimm D5 — Konzert: C5
   74: entry([["1"], ["1", "3"]]),
   // 75 — Stimm Es5 — Konzert: Des5
-  75: entry([["2", "3"]]),
+  75: entry([["2"], ["2", "3"]]),
   // 76 — Stimm E5 — Konzert: D5
   76: entry([["0"], ["1", "2"], ["3"]]),
   // 77 — Stimm F5 — Konzert: Es5
@@ -83,14 +83,11 @@ const TRUMPET_BY_MIDI: Partial<Record<number, FingeringEntry>> = {
   // 84 — Stimm C6 — Konzert: B5
   84: entry([["0"]]),
   // 85 — Stimm Des6 — Konzert: H5
-  85: entry([
-    ["1", "2"],
-    ["1", "2", "3"],
-  ]),
+  85: entry([["1", "2"], ["2"], ["1", "2", "3"]]),
   // 86 — Stimm D6 — Konzert: C6
-  86: entry([["1"]]),
+  86: entry([["1"], ["0"]]),
   // 87 — Stimm Es6 — Konzert: Des6
-  87: entry([["2", "3"]]),
+  87: entry([["2"], ["2", "3"]]),
   // 88 — Stimm E6 — Konzert: D6
   88: entry([["0"], ["1", "2"]]),
 };

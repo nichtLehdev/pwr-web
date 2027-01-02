@@ -98,6 +98,19 @@ describe("Hilfsgriffe", () => {
   });
 });
 
+describe("Trompete — hohe Lage", () => {
+  it.each([
+    [75, ["2"]],
+    [85, ["1", "2"]],
+    [86, ["1"]],
+    [87, ["2"]],
+    [88, []],
+  ])("MIDI %i hat den üblichen Griff", (midi, fingering) => {
+    const pitch = midiToWrittenPitch(midi);
+    expect(judgeFingering("trumpet_bb", pitch, fingering)).toBe("regular");
+  });
+});
+
 describe("Posaune — Zugpositionen und Register-Token", () => {
   it("neutraler Platz wird akzeptiert, wenn die Register-Variante erwartet wird", () => {
     expect(slideTokenMatches("2+", "2")).toBe(true);
