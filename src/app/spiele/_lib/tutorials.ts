@@ -20,6 +20,7 @@ export type TutorialDemo =
   | "weigh"
   | "dictation"
   | "higher-lower"
+  | "same-tone"
   | "step-leap";
 
 /** Ein Takt in echter Notenschrift mit den Schlägen darunter, Tokens wie in `parseCell`. */
@@ -288,7 +289,7 @@ export const TUTORIALS = {
       title: "Manchmal bleibt er",
       text: "Ab jetzt kann der zweite Ton auch genau derselbe sein. Dann tippst du auf Gleich.",
       mood: "listen",
-      demo: "higher-lower",
+      demo: "same-tone",
     },
   ],
   "gehoer-schritt": [

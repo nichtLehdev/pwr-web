@@ -516,6 +516,15 @@ function Demo({ kind }: { kind: TutorialDemo | NoteDemo }) {
           ]}
         />
       );
+    case "same-tone":
+      return (
+        <ToneDots
+          tones={[
+            [2, "1"],
+            [2, "2"],
+          ]}
+        />
+      );
     case "step-leap":
       return (
         <div className="flex items-end justify-center gap-10">
