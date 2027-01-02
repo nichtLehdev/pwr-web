@@ -80,9 +80,9 @@ import {
   formatValveLabel,
   formatVariantDisplay,
   getRawFingeringEntry,
-  isAnswerCorrect,
-  isAnswerCorrectAdvancedAll,
+  judgeFingering,
   merkhilfeFor,
+  splitFingerings,
 } from "../_lib/fingering-lookup";
 import {
   droppedNotesHint,
@@ -226,13 +226,8 @@ function standardVariant(
   return raw?.variants[0] ?? null;
 }
 
-function allValidFingeringsLine(
-  inst: GriffeInstrumentId,
-  pitch: WrittenPitch,
-): string {
-  const raw = getRawFingeringEntry(inst, pitch);
-  if (!raw) return "";
-  return raw.variants.map((v) => formatVariantDisplay(inst, v)).join(", ");
+function variantsLine(inst: GriffeInstrumentId, variants: string[][]): string {
+  return variants.map((v) => formatVariantDisplay(inst, v)).join(" oder ");
 }
 
 /** Woher die aufzulösende Set-Referenz stammt — bestimmt die Fehlertexte. */
@@ -317,6 +312,10 @@ export function FingeringGame() {
   const [flash, setFlash] = useState<StaffFlash>("none");
   const [diagramFlash, setDiagramFlash] = useState<StaffFlash>("none");
   const [learnLine, setLearnLine] = useState<string | null>(null);
+  /** Gesetzt nach einem Hilfsgriff; dieselbe Note bleibt offen. */
+  const [hilfsgriffLine, setHilfsgriffLine] = useState<string | null>(null);
+  /** Frische Bedenkzeit gibt es nur einmal je Note. */
+  const hilfsgriffUsedRef = useRef(false);
   const [answerLocked, setAnswerLocked] = useState(false);
   /** Synchroner Lock: zwei Enter im selben Render-Fenster dürfen nicht beide zählen. */
   const answerLockedRef = useRef(false);
@@ -716,6 +715,8 @@ export function FingeringGame() {
     setFlash("none");
     setDiagramFlash("none");
     setLearnLine(null);
+    setHilfsgriffLine(null);
+    hilfsgriffUsedRef.current = false;
     answerLockedRef.current = false;
     setAnswerLocked(false);
     setValvePressed([]);
@@ -934,28 +935,39 @@ export function FingeringGame() {
       // Synchron prüfen UND setzen: React-State allein lässt zwei Enter
       // im selben Render-Fenster beide durch (doppelte Streak/Quiz-Index).
       if (answerLockedRef.current) return;
-      answerLockedRef.current = true;
       const wasTimeout = Boolean(opts.timeout);
-      noteRankedAnswer(wasTimeout ? null : JSON.stringify(submitted[0] ?? []));
+      const sub = submitted[0] ?? [];
+      const verdict = wasTimeout ? "wrong" : judgeFingering(instrument, p, sub);
+
+      // Hilfsgriff: nichts zählen, nichts melden, auf den regulären Griff warten.
+      if (verdict === "hilfsgriff") {
+        setHilfsgriffLine(
+          `${formatVariantDisplay(instrument, sub)} trifft den Ton. Gefragt ist aber ${
+            inputKind === "slide"
+              ? "die reguläre Position"
+              : "der reguläre Griff"
+          }.`,
+        );
+        if (!hilfsgriffUsedRef.current && quizDeadlineRef.current) {
+          const ms = rankedRef.current
+            ? GRIFFE_NOTE_TIME_MS
+            : quizSecondsFor(difficulty) * 1000;
+          shownAtRef.current = performance.now();
+          quizDeadlineRef.current = shownAtRef.current + ms;
+          lastTenthRef.current = -1;
+          setQuizSecondsLeft(ms / 1000);
+        }
+        hilfsgriffUsedRef.current = true;
+        return;
+      }
+
+      answerLockedRef.current = true;
+      noteRankedAnswer(wasTimeout ? null : JSON.stringify(sub));
       setAnswerLocked(true);
+      setHilfsgriffLine(null);
       quizDeadlineRef.current = null;
 
-      // Eigene Sets mischen Zielgruppen → wie Fortgeschritten alle
-      // gelisteten Alternativ-Griffe akzeptieren.
-      const acceptsAllVariants =
-        lessonRef.current !== null ||
-        difficulty === "advanced" ||
-        difficulty === "custom";
-      const okAdvanced =
-        !wasTimeout &&
-        acceptsAllVariants &&
-        isAnswerCorrectAdvancedAll(instrument, p, submitted);
-      const okStd =
-        !wasTimeout &&
-        (difficulty === "beginner" || difficulty === "intermediate") &&
-        isAnswerCorrect(instrument, p, difficulty, submitted);
-
-      const ok = okAdvanced || okStd;
+      const ok = verdict === "regular";
       const midi = writtenPitchToMidi(p);
 
       if (ok) {
@@ -980,16 +992,13 @@ export function FingeringGame() {
           quizCorrectRef.current += 1;
           setQuizCorrect(quizCorrectRef.current);
         }
-        const sub = submitted[0] ?? [];
         const playerLabel = formatVariantDisplay(instrument, sub);
         if (mode === "learn") {
-          const allV = allValidFingeringsLine(instrument, p);
+          const hilfs = splitFingerings(instrument, p)?.hilfsgriffe ?? [];
           setLearnLine(
-            difficulty === "advanced"
-              ? `Richtig! ${playerLabel}. Gültige Griffe: ${allV}`
-              : allV
-                ? `Richtig! ${playerLabel}. Standard: ${allV}`
-                : `Richtig! ${playerLabel}.`,
+            difficulty === "advanced" && hilfs.length > 0
+              ? `Richtig! ${playerLabel}. Hilfsgriff: ${variantsLine(instrument, hilfs)}`
+              : `Richtig! ${playerLabel}.`,
           );
         } else if (difficulty === "advanced") {
           setLearnLine(`Richtig! ${playerLabel}`);
@@ -1009,26 +1018,20 @@ export function FingeringGame() {
       adaptiveRef.current.set(midi, 2);
       applyWrongReveal(p, submitted);
 
-      const stdDisp = (() => {
-        const std = standardVariant(instrument, p);
-        return std ? formatVariantDisplay(instrument, std) : "?";
-      })();
+      const split = splitFingerings(instrument, p);
+      const stdDisp = split ? variantsLine(instrument, split.regular) : "?";
+      const hilfs =
+        difficulty === "advanced" && split && split.hilfsgriffe.length > 0
+          ? ` (Hilfsgriff: ${variantsLine(instrument, split.hilfsgriffe)})`
+          : "";
       const tip = merkhilfeFor(instrument, p);
-      if (mode === "learn") {
-        const allV = allValidFingeringsLine(instrument, p);
-        setLearnLine(
-          `Richtig wäre: ${stdDisp}${allV && difficulty === "advanced" ? ` (alle: ${allV})` : ""}. ${tip}${
-            wasTimeout ? " Zeit abgelaufen." : ""
-          }`,
-        );
-      } else {
-        const allV = allValidFingeringsLine(instrument, p);
-        setLearnLine(
-          difficulty === "advanced" && allV
-            ? `Richtig wäre: ${stdDisp} (alle: ${allV}). Tipp: ${tip}`
-            : `Richtig wäre: ${stdDisp}. Tipp: ${tip}`,
-        );
-      }
+      setLearnLine(
+        mode === "learn"
+          ? `Richtig wäre: ${stdDisp}${hilfs}. ${tip}${
+              wasTimeout ? " Zeit abgelaufen." : ""
+            }`
+          : `Richtig wäre: ${stdDisp}${hilfs}. Tipp: ${tip}`,
+      );
       // Lernmodus pausiert in advanceAfterAnswer („Weiter“-Schritt) — Auflösung
       // und Erklärung bleiben bis zur Bestätigung stehen.
       advanceAfterAnswer(false);
@@ -1038,6 +1041,7 @@ export function FingeringGame() {
       applyWrongReveal,
       clearWrongReveal,
       difficulty,
+      inputKind,
       instrument,
       mode,
       recordMiss,
@@ -1370,6 +1374,7 @@ export function FingeringGame() {
   const valveCount = inputKind === "valves4" ? 4 : 3;
 
   const feedbackText =
+    hilfsgriffLine ??
     learnLine ??
     (flash === "correct" ? "Richtig!" : flash === "wrong" ? "Falsch." : "");
 
@@ -1791,6 +1796,13 @@ export function FingeringGame() {
                           "Richtig ist",
                         )
                   }
+                />
+              )}
+              {flash === "none" && hilfsgriffLine && (
+                <LessonFeedback
+                  tone="hint"
+                  title="Das ist ein Hilfsgriff"
+                  text={hilfsgriffLine}
                 />
               )}
               {actionButton}

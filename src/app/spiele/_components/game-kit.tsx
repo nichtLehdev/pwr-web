@@ -537,7 +537,8 @@ export function LessonFeedback({
   text,
   overlay = false,
 }: {
-  tone: "right" | "wrong";
+  /** `hint`: weder richtig noch falsch, die Aufgabe bleibt offen. */
+  tone: "right" | "wrong" | "hint";
   title: string;
   text?: string | null;
   /** Über dem Dock statt darin: für Runden ohne eigene Aktionsleiste. */

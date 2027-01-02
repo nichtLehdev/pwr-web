@@ -909,6 +909,12 @@ body {
 .dark .spiel-feedback[data-tone="wrong"] {
   color: #f87171;
 }
+.spiel-feedback[data-tone="hint"] {
+  color: #1e40af;
+}
+.dark .spiel-feedback[data-tone="hint"] {
+  color: #93c5fd;
+}
 [data-spiel-theme="welt"]
   [class*="empty:hidden"]:has(.spiel-feedback[data-tone="right"]),
 .spiel-feedback-overlay[data-tone="right"] {
@@ -930,6 +936,17 @@ body {
   [class*="empty:hidden"]:has(.spiel-feedback[data-tone="wrong"]),
 .dark .spiel-feedback-overlay[data-tone="wrong"] {
   background: #3f1a1a;
+}
+[data-spiel-theme="welt"]
+  [class*="empty:hidden"]:has(.spiel-feedback[data-tone="hint"]),
+.spiel-feedback-overlay[data-tone="hint"] {
+  background: #e3edff;
+}
+.dark
+  [data-spiel-theme="welt"]
+  [class*="empty:hidden"]:has(.spiel-feedback[data-tone="hint"]),
+.dark .spiel-feedback-overlay[data-tone="hint"] {
+  background: #172554;
 }
 .spiel-feedback-overlay {
   border-radius: 1rem 1rem 0 0 !important;

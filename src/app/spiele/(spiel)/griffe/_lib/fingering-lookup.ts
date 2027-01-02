@@ -3,7 +3,7 @@ import {
   writtenPitchToMidi,
 } from "../../noten-lesen/_lib/pitch";
 import type { WrittenPitch } from "../../noten-lesen/_lib/types";
-import type { GriffeDifficultyId, GriffeInstrumentId } from "./types";
+import type { GriffeInstrumentId } from "./types";
 
 export type FingeringEntry = {
   /** Jede innere Liste ist eine gültige Kombination (Ventile „1+2“ als ein String). */
@@ -315,19 +315,23 @@ export function getRawFingeringEntry(
   }
 }
 
-/** Für Anfänger/Mittel nur erste Variante; Fortgeschritten alle. */
-export function fingeringsForDifficulty(
+export type FingeringSplit = {
+  regular: string[][];
+  hilfsgriffe: string[][];
+};
+
+/** Erste Variante ist regulär; Tuben ohne viertes Ventil greifen statt 4 regulär die zweite. */
+export function splitFingerings(
   inst: GriffeInstrumentId,
   p: WrittenPitch,
-  difficulty: GriffeDifficultyId,
-): FingeringEntry | null {
+): FingeringSplit | null {
   const raw = getRawFingeringEntry(inst, p);
   if (!raw) return null;
-  // Tuben gibt es mit drei und vier Ventilen: 1+3 und 4 gelten immer beide.
-  if (difficulty === "advanced" || inst === "tuba") return raw;
+  const regularCount =
+    inst === "tuba" && raw.variants[0]!.includes("4") ? 2 : 1;
   return {
-    variants: [raw.variants[0]!],
-    merkhilfe: raw.merkhilfe,
+    regular: raw.variants.slice(0, regularCount),
+    hilfsgriffe: raw.variants.slice(regularCount),
   };
 }
 
@@ -413,35 +417,19 @@ export function formatVariantDisplay(
   return formatValveLabel(combo);
 }
 
-export function isAnswerCorrect(
-  inst: GriffeInstrumentId,
-  pitch: WrittenPitch,
-  difficulty: GriffeDifficultyId,
-  submitted: string[][],
-): boolean {
-  const entry = fingeringsForDifficulty(inst, pitch, difficulty);
-  if (!entry || submitted.length === 0) return false;
-  for (const alt of entry.variants) {
-    for (const sub of submitted) {
-      if (variantMatches(inst, alt, sub)) return true;
-    }
-  }
-  return false;
-}
+export type FingeringVerdict = "regular" | "hilfsgriff" | "wrong";
 
-export function isAnswerCorrectAdvancedAll(
+/** Ein Hilfsgriff trifft den Ton, zählt aber weder als richtig noch als Fehler. */
+export function judgeFingering(
   inst: GriffeInstrumentId,
   pitch: WrittenPitch,
-  submitted: string[][],
-): boolean {
-  const raw = getRawFingeringEntry(inst, pitch);
-  if (!raw || submitted.length === 0) return false;
-  for (const alt of raw.variants) {
-    for (const sub of submitted) {
-      if (variantMatches(inst, alt, sub)) return true;
-    }
-  }
-  return false;
+  submitted: string[],
+): FingeringVerdict {
+  const split = splitFingerings(inst, pitch);
+  if (!split) return "wrong";
+  const matches = (v: string[]) => variantMatches(inst, v, submitted);
+  if (split.regular.some(matches)) return "regular";
+  return split.hilfsgriffe.some(matches) ? "hilfsgriff" : "wrong";
 }
 
 export function merkhilfeFor(
@@ -454,7 +442,7 @@ export function merkhilfeFor(
   if (inst === "trombone") {
     return `Stell ${label} ein paar Mal hintereinander ein, dann sitzt die Position.`;
   }
-  if (raw?.variants.some((v) => v.includes("4"))) {
+  if (splitFingerings(inst, pitch)?.regular.some((v) => v.includes("4"))) {
     return `Für ${label}: Ventil 4 klingt wie 1+3, nur sauberer. Ohne viertes Ventil nimmst du 1+3.`;
   }
   return `Greif ${label} ein paar Mal hintereinander, dann sitzt der Griff.`;

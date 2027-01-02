@@ -4,7 +4,8 @@ import { midiToWrittenPitch } from "../../../noten-lesen/_lib/ranges";
 import { writtenPitchToMidi } from "../../../noten-lesen/_lib/pitch";
 import {
   getRawFingeringEntry,
-  isAnswerCorrect,
+  judgeFingering,
+  splitFingerings,
   merkhilfeFor,
   slideTokenMatches,
 } from "../fingering-lookup";
@@ -71,12 +72,29 @@ describe("Standardgriffe", () => {
     expect(griffe("tuba", 36)).toEqual(["4", "13"]);
   });
 
-  it("Tuba nimmt 1+3 auch für Anfänger, Tenorhorn kennt kein viertes Ventil", () => {
+  it("Tuba nimmt 1+3 und 4 als regulär, Tenorhorn kennt kein viertes Ventil", () => {
     const c2 = p("C", 2);
-    expect(isAnswerCorrect("tuba", c2, "beginner", [["1", "3"]])).toBe(true);
-    expect(isAnswerCorrect("tuba", c2, "beginner", [["4"]])).toBe(true);
+    expect(judgeFingering("tuba", c2, ["1", "3"])).toBe("regular");
+    expect(judgeFingering("tuba", c2, ["4"])).toBe("regular");
     const c3 = p("C", 3);
-    expect(isAnswerCorrect("tenorhorn", c3, "advanced", [["4"]])).toBe(false);
+    expect(judgeFingering("tenorhorn", c3, ["4"])).toBe("wrong");
+  });
+});
+
+describe("Hilfsgriffe", () => {
+  it("unterscheidet regulär, Hilfsgriff und falsch", () => {
+    const a4 = p("A", 4);
+    expect(judgeFingering("trumpet_bb", a4, ["1", "2"])).toBe("regular");
+    expect(judgeFingering("trumpet_bb", a4, ["3"])).toBe("hilfsgriff");
+    expect(judgeFingering("trumpet_bb", a4, ["2"])).toBe("wrong");
+  });
+
+  it("Tuba: 4 und 1+3 sind nur dort gleichwertig, wo 4 der Standard ist", () => {
+    // Geschrieben C3 klingt auf der B-Tuba wie Konzert C3 + 12 in der Tabelle.
+    expect(splitFingerings("tuba", p("C", 3))).toEqual({
+      regular: [["1"]],
+      hilfsgriffe: [["1", "3"], ["4"]],
+    });
   });
 });
 
@@ -99,16 +117,15 @@ describe("Posaune — Zugpositionen und Register-Token", () => {
 
   it("G4 (erwartet 2+) akzeptiert im Spiel auch den neutralen 2. Platz", () => {
     const g4 = p("G", 4);
-    expect(isAnswerCorrect("trombone", g4, "beginner", [["2"]])).toBe(true);
-    expect(isAnswerCorrect("trombone", g4, "beginner", [["2+"]])).toBe(true);
-    // Alternative 4. Platz erst bei Fortgeschritten.
-    expect(isAnswerCorrect("trombone", g4, "advanced", [["4"]])).toBe(true);
+    expect(judgeFingering("trombone", g4, ["2"])).toBe("regular");
+    expect(judgeFingering("trombone", g4, ["2+"])).toBe("regular");
+    expect(judgeFingering("trombone", g4, ["4"])).toBe("hilfsgriff");
   });
 
   it("erwarteter neutraler Platz lehnt Register-Eingaben ab", () => {
     const b2 = p("H", 2, -1); // B2 → 1. Zug
-    expect(isAnswerCorrect("trombone", b2, "beginner", [["1"]])).toBe(true);
-    expect(isAnswerCorrect("trombone", b2, "beginner", [["1+"]])).toBe(false);
+    expect(judgeFingering("trombone", b2, ["1"])).toBe("regular");
+    expect(judgeFingering("trombone", b2, ["1+"])).toBe("wrong");
   });
 
   it("Stichproben: B2 → 1, E2 → 7, C4 → 3", () => {
