@@ -62,9 +62,9 @@ export const GAMES: readonly GameDefinition[] = [
     title: "Gehörtraining",
     cardTitle: "Gehörtraining",
     cardDescription:
-      "Du hörst zwei Töne: Geht es höher oder tiefer, Schritt oder Sprung?",
+      "Du hörst zwei Töne: höher oder tiefer, und welches Intervall?",
     metaDescription:
-      "Gehörtraining: zwei Töne hören und erkennen, ob es höher oder tiefer geht, als Schritt oder als Sprung.",
+      "Gehörtraining: zwei Töne hören und erkennen, ob es höher oder tiefer geht und welches Intervall es ist.",
     searchKeywords: [
       "gehör",
       "gehörtraining",

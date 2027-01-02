@@ -1,3 +1,9 @@
+import {
+  INTERVALS,
+  isIntervalId,
+  tuneFor,
+  type IntervalId,
+} from "../(spiel)/gehoer/_lib/intervals";
 import type { ToniMood } from "../_components/toni";
 import { CHALLENGE_PASS_PERCENT } from "./learning-path";
 import { scopedKey } from "./profiles/scope";
@@ -20,7 +26,8 @@ export type TutorialDemo =
   | "weigh"
   | "dictation"
   | "higher-lower"
-  | "step-leap";
+  | "step-leap"
+  | "interval";
 
 /** Ein Takt in echter Notenschrift mit den Schlägen darunter, Tokens wie in `parseCell`. */
 export type NoteDemo = { notes: string; meter?: "3/4" | "6/8" };
@@ -30,6 +37,8 @@ export type TutorialStep = {
   text: string;
   mood: ToniMood;
   demo: TutorialDemo | NoteDemo;
+  /** Breite der Halbtontreppe bei `demo: "interval"`. */
+  semitones?: number;
 };
 
 const note = (
@@ -52,6 +61,33 @@ const TEMPO_STEPS: readonly TutorialStep[] = [
     demo: "tempo-up",
   },
 ];
+
+function intervalText(id: IntervalId): string {
+  const { semitones } = INTERVALS[id];
+  if (semitones === 0) return "Zweimal genau derselbe Ton.";
+  const size = semitones === 1 ? "Ein Halbton" : `${semitones} Halbtöne`;
+  const tune = tuneFor(id, "up");
+  return tune
+    ? `${size} Abstand. Denk an „${tune}“: So klingen die ersten beiden Töne.`
+    : `${size} Abstand. Nach der Antwort kannst du ihn mit den anderen vergleichen.`;
+}
+
+const INTERVAL_TUTORIALS = Object.fromEntries(
+  Object.keys(INTERVALS)
+    .filter(isIntervalId)
+    .map((id): [string, readonly TutorialStep[]] => [
+      `intervall-${id}`,
+      [
+        {
+          title: INTERVALS[id].label,
+          text: intervalText(id),
+          mood: "listen",
+          demo: "interval",
+          semitones: INTERVALS[id].semitones,
+        },
+      ],
+    ]),
+) as Record<`intervall-${IntervalId}`, readonly TutorialStep[]>;
 
 /** Was Toni erklärt, bevor etwas zum ersten Mal drankommt. Kurz halten: zwei Sätze. */
 export const TUTORIALS = {
@@ -287,6 +323,23 @@ export const TUTORIALS = {
     {
       title: "Manchmal bleibt er",
       text: "Ab jetzt kann der zweite Ton auch genau derselbe sein. Dann tippst du auf Gleich.",
+      mood: "listen",
+      demo: "higher-lower",
+    },
+  ],
+  ...INTERVAL_TUTORIALS,
+  "gehoer-abwaerts": [
+    {
+      title: "Jetzt geht es runter",
+      text: "Dieselben Abstände wie bisher, aber der zweite Ton ist der tiefere.",
+      mood: "listen",
+      demo: "higher-lower",
+    },
+  ],
+  "gehoer-zusammen": [
+    {
+      title: "Beide zugleich",
+      text: "Jetzt klingen beide Töne gleichzeitig. Hör, wie weit sie auseinander liegen und ob sie sich reiben.",
       mood: "listen",
       demo: "higher-lower",
     },

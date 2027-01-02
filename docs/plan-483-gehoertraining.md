@@ -14,7 +14,7 @@ It reuses what Rhythmus-Diktat already uses: `createLearningPath`, `usePathState
 |---|---|---|---|
 | 1 | Höher oder tiefer | octave or more → fourth/fifth → third → step, with "gleich" | Höher / Tiefer (/ Gleich) |
 | 2 | Schritt oder Sprung | step vs. leap, mixed directions | Schritt / Sprung |
-| 3 | Gleich, Quinte, Oktave | learn one, then tell apart | 2–3 |
+| 3 | Prime, Quinte, Oktave | learn one, then tell apart | 2–3 |
 | 4 | Terzen und Quarte | große Terz, kleine Terz, Quarte | 2–4 |
 | 5 | Sekunden | große, kleine, against the thirds | 2–4 |
 | 6 | Sexten, Septimen, Tritonus | | 2–4 |
@@ -28,7 +28,7 @@ Rounds match the Diktat: 8 per lesson, 10 per challenge, 70 % to pass, 10 points
 ## Playing a round
 
 - "Nochmal hören" is unlimited.
-- After answering, tapping another option plays that interval from the same lower note, to compare.
+- After answering, tapping another option plays that interval from the same starting note, to compare.
 - The feedback shows a small semitone staircase with both notes. Notation is left out of the first version.
 - Roots are random, roughly G3 to G5, so phone speakers can reproduce them and pitch can't be memorised.
 - Sound is the existing synthesised brass (`RhythmAudio.scheduleNote`), no audio files, works offline.
