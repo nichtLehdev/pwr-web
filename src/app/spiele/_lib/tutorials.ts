@@ -18,7 +18,9 @@ export type TutorialDemo =
   | "valves"
   | "scale"
   | "weigh"
-  | "dictation";
+  | "dictation"
+  | "higher-lower"
+  | "step-leap";
 
 /** Ein Takt in echter Notenschrift mit den Schlägen darunter, Tokens wie in `parseCell`. */
 export type NoteDemo = { notes: string; meter?: "3/4" | "6/8" };
@@ -271,6 +273,30 @@ export const TUTORIALS = {
       text: "Ich spiele dir einen Rhythmus vor. Such die Noten aus, die genau so klingen.",
       mood: "listen",
       demo: "dictation",
+    },
+  ],
+  "gehoer-start": [
+    {
+      title: "Höher oder tiefer?",
+      text: "Ich spiele dir zwei Töne vor. Geht der zweite nach oben oder nach unten?",
+      mood: "listen",
+      demo: "higher-lower",
+    },
+  ],
+  "gehoer-gleich": [
+    {
+      title: "Manchmal bleibt er",
+      text: "Ab jetzt kann der zweite Ton auch genau derselbe sein. Dann tippst du auf Gleich.",
+      mood: "listen",
+      demo: "higher-lower",
+    },
+  ],
+  "gehoer-schritt": [
+    {
+      title: "Schritt oder Sprung?",
+      text: "Ein Schritt geht zum Nachbarton, wie auf der Tonleiter. Beim Sprung lässt du Töne aus.",
+      mood: "listen",
+      demo: "step-leap",
     },
   ],
 } satisfies Record<string, readonly TutorialStep[]>;

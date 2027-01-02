@@ -1,7 +1,13 @@
 /** Zentrale Spiele-Übersicht — Quelle für Übersichtskarten, Shell-Titel, Suche und Statistik. */
 
 export type GameId =
-  "rhythmus" | "diktat" | "noten-lesen" | "griffe" | "notenwaage" | "choraele";
+  | "rhythmus"
+  | "diktat"
+  | "gehoer"
+  | "noten-lesen"
+  | "griffe"
+  | "notenwaage"
+  | "choraele";
 
 export type GameDefinition = {
   slug: GameId;
@@ -49,6 +55,24 @@ export const GAMES: readonly GameDefinition[] = [
       "hören",
       "rhythmus erkennen",
       "notenbild",
+    ],
+  },
+  {
+    slug: "gehoer",
+    title: "Gehörtraining",
+    cardTitle: "Gehörtraining",
+    cardDescription:
+      "Du hörst zwei Töne: Geht es höher oder tiefer, Schritt oder Sprung?",
+    metaDescription:
+      "Gehörtraining: zwei Töne hören und erkennen, ob es höher oder tiefer geht, als Schritt oder als Sprung.",
+    searchKeywords: [
+      "gehör",
+      "gehörtraining",
+      "gehörbildung",
+      "hören",
+      "töne",
+      "höher tiefer",
+      "intervalle",
     ],
   },
   {

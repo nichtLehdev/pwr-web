@@ -15,7 +15,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: "Spiele & Übungen",
   description:
-    "Spiele vom Posaunenwerk Rheinland zum Üben: Noten lesen, Griffe, Rhythmus, Notenwaage und Choräle-Raten. Kostenlos und ohne Installation.",
+    "Spiele vom Posaunenwerk Rheinland zum Üben: Noten lesen, Griffe, Rhythmus, Gehörtraining, Notenwaage und Choräle-Raten. Kostenlos und ohne Installation.",
   path: "/spiele",
 });
 

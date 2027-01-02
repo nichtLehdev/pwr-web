@@ -40,7 +40,9 @@ const SCOPED_SUFFIXES = (suffix: string) =>
   isProgressSuffix(suffix) ||
   suffix === "rhythmus.prefs" ||
   suffix === "tutorials" ||
-  /^(rhythmus|diktat|noten-lesen|griffe|notenwaage|choraele)$/.test(suffix);
+  /^(rhythmus|diktat|gehoer|noten-lesen|griffe|notenwaage|choraele)$/.test(
+    suffix,
+  );
 
 export function notifyProgressChanged(): void {
   if (typeof window !== "undefined") {
