@@ -38,6 +38,7 @@ const STATIC_ROUTES: Array<{ path: string; priority: number }> = [
   { path: "/spiele", priority: 0.6 },
   { path: "/spiele/choraele", priority: 0.5 },
   { path: "/spiele/diktat", priority: 0.5 },
+  { path: "/spiele/gehoer", priority: 0.5 },
   { path: "/spiele/griffe", priority: 0.5 },
   { path: "/spiele/noten-lesen", priority: 0.5 },
   { path: "/spiele/notenwaage", priority: 0.5 },

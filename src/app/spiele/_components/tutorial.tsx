@@ -507,6 +507,43 @@ function Demo({ kind }: { kind: TutorialDemo | NoteDemo }) {
           </span>
         </div>
       );
+    case "higher-lower":
+      return (
+        <ToneDots
+          tones={[
+            [1, "1"],
+            [3, "2"],
+          ]}
+        />
+      );
+    case "same-tone":
+      return (
+        <ToneDots
+          tones={[
+            [2, "1"],
+            [2, "2"],
+          ]}
+        />
+      );
+    case "step-leap":
+      return (
+        <div className="flex items-end justify-center gap-10">
+          <ToneDots
+            tones={[
+              [1, "1"],
+              [2, "2"],
+            ]}
+            label="Schritt"
+          />
+          <ToneDots
+            tones={[
+              [1, "1"],
+              [4, "2"],
+            ]}
+            label="Sprung"
+          />
+        </div>
+      );
     case "dictation":
       return (
         <div className="flex items-center justify-center gap-4">
@@ -529,6 +566,39 @@ function Demo({ kind }: { kind: TutorialDemo | NoteDemo }) {
         </div>
       );
   }
+}
+
+/** Zwei Töne als Punkte; die Zahl links ist die Höhe. */
+function ToneDots({
+  tones,
+  label,
+}: {
+  tones: readonly (readonly [number, string])[];
+  label?: string;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="flex h-[104px] items-end justify-center gap-2">
+        {tones.map(([height, name], i) => (
+          <span
+            key={name}
+            className={cn(
+              "bg-primary text-ink flex h-8 w-8 items-center justify-center rounded-full text-sm font-extrabold",
+              i === 1 && "spiel-tut-pulse",
+            )}
+            style={{ marginBottom: (height - 1) * 24 }}
+          >
+            {name}
+          </span>
+        ))}
+      </div>
+      {label && (
+        <span className="text-ink dark:text-night-text text-sm font-bold">
+          {label}
+        </span>
+      )}
+    </div>
+  );
 }
 
 const METERS: Record<NonNullable<NoteDemo["meter"]> | "4/4", TimeSignature> = {

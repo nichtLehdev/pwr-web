@@ -32,6 +32,7 @@ export function useOfflineWarmup(): WarmupState {
       await Promise.allSettled([
         import("../(spiel)/rhythmus/_components/rhythm-game"),
         import("../(spiel)/diktat/_components/dictation-game"),
+        import("../(spiel)/gehoer/_components/ear-game"),
         import("../(spiel)/noten-lesen/_components/note-reading-game"),
         import("../(spiel)/griffe/_components/fingering-game"),
         import("../(spiel)/notenwaage/_components/note-value-game"),

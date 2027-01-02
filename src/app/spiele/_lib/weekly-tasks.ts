@@ -162,7 +162,7 @@ const TEMPLATES: ((
     );
   },
   (_, rng) => {
-    const games: GameId[] = ["rhythmus", "diktat", "notenwaage"];
+    const games: GameId[] = ["rhythmus", "diktat", "gehoer", "notenwaage"];
     return rounds(
       games[Math.floor(rng() * games.length)]!,
       3 + Math.floor(rng() * 3),
