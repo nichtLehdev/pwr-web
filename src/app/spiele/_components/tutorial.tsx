@@ -32,6 +32,7 @@ import {
   type TutorialId,
   type TutorialStep,
 } from "../_lib/tutorials";
+import { IntervalSteps } from "../(spiel)/gehoer/_components/interval-steps";
 import { Toni } from "./toni";
 import { BottomSheet } from "./bottom-sheet";
 import { RhythmFigureLoader } from "./rhythm-figure-loader";
@@ -165,7 +166,7 @@ function TutorialSheet({
         </div>
       </div>
       <div className="px-1" aria-hidden key={index}>
-        <Demo kind={step.demo} />
+        <Demo kind={step.demo} semitones={step.semitones} />
       </div>
       {steps.length > 1 && (
         <div className="flex justify-center gap-1.5" aria-hidden>
@@ -274,9 +275,17 @@ function Seesaw({ className }: { className?: string }) {
   );
 }
 
-function Demo({ kind }: { kind: TutorialDemo | NoteDemo }) {
+function Demo({
+  kind,
+  semitones = 0,
+}: {
+  kind: TutorialDemo | NoteDemo;
+  semitones?: number;
+}) {
   if (typeof kind === "object") return <NoteDemoView demo={kind} />;
   switch (kind) {
+    case "interval":
+      return <IntervalSteps semitones={semitones} />;
     case "call-response":
       return (
         <div className="flex flex-col gap-2">
@@ -524,6 +533,29 @@ function Demo({ kind }: { kind: TutorialDemo | NoteDemo }) {
             [2, "2"],
           ]}
         />
+      );
+    case "lower-tone":
+      return (
+        <ToneDots
+          tones={[
+            [3, "1"],
+            [1, "2"],
+          ]}
+        />
+      );
+    case "two-tones":
+      // Übereinander wie im Notenbild: gleichzeitig, aber verschieden hoch.
+      return (
+        <div className="flex h-[104px] flex-col items-center justify-center gap-4">
+          {["2", "1"].map((name) => (
+            <span
+              key={name}
+              className="spiel-tut-pulse bg-primary text-ink flex h-8 w-8 items-center justify-center rounded-full text-sm font-extrabold"
+            >
+              {name}
+            </span>
+          ))}
+        </div>
       );
     case "step-leap":
       return (

@@ -13,24 +13,24 @@ It reuses what Rhythmus-Diktat already uses: `createLearningPath`, `usePathState
 | # | Section | Stages | Answers |
 |---|---|---|---|
 | 1 | Höher oder tiefer | octave or more → fourth/fifth → third → step, with "gleich" | Höher / Tiefer (/ Gleich) |
-| 2 | Schritt oder Sprung | step vs. leap, mixed directions | Schritt / Sprung |
-| 3 | Gleich, Quinte, Oktave | learn one, then tell apart | 2–3 |
-| 4 | Terzen und Quarte | große Terz, kleine Terz, Quarte | 2–4 |
-| 5 | Sekunden | große, kleine, against the thirds | 2–4 |
-| 6 | Sexten, Septimen, Tritonus | | 2–4 |
-| 7 | Abwärts | the same intervals downwards | 4 |
-| 8 | Zusammenklang | both notes at once | 4 |
+| 2 | Prime, Sekunde, Terz | major-scale sizes, called by number only | 2–3 |
+| 3 | Quarte und Quinte | | 2–4 |
+| 4 | Bis zur Oktave | Sexte, Septime, Oktave | 2–4 |
+| 5 | Schritt oder Sprung | step vs. leap, mixed directions | Schritt / Sprung |
+| 6 | Klein oder groß | Sekunde, Terz, Sexte, Septime, then Tritonus | 2–3 |
+| 7 | Abwärts | the same intervals downwards | 2–4 |
+| 8 | Zusammenklang | first consonant or dissonant, then intervals with both notes at once | 2–4 |
 
-Sections 3–6 are ascending only. Chords (Dur/Moll first) are appended later as new sections, so saved progress stays valid.
+Sections 1–6 are ascending, except the mixed stage in section 5. Chords (Dur/Moll first) are appended later as new sections, so saved progress stays valid.
 
 Rounds match the Diktat: 8 per lesson, 10 per challenge, 70 % to pass, 10 points on the first try and 5 on the second. In a two-answer stage a second try is a free guess, so there it ends the question: show the answer, no points.
 
 ## Playing a round
 
 - "Nochmal hören" is unlimited.
-- After answering, tapping another option plays that interval from the same lower note, to compare.
+- After answering, tapping another option plays that interval from the same starting note, to compare.
 - The feedback shows a small semitone staircase with both notes. Notation is left out of the first version.
-- Roots are random, roughly G3 to G5, so phone speakers can reproduce them and pitch can't be memorised.
+- Roots are random, roughly G3 to G5 (E5 where the interval has to be named), so phone speakers can reproduce them and pitch can't be memorised.
 - Sound is the existing synthesised brass (`RhythmAudio.scheduleNote`), no audio files, works offline.
 
 ### Memory tunes

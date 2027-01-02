@@ -8,8 +8,11 @@ import {
   Check,
   Equal,
   Footprints,
+  Handshake,
   Rabbit,
+  Volume2,
   X,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,8 +50,24 @@ import {
   type EarRun,
   type EarStage,
 } from "../_lib/path";
+import {
+  intervalLabel,
+  INTERVALS,
+  isIntervalId,
+  tuneFor,
+  type IntervalMode,
+} from "../_lib/intervals";
 import { midiToHz } from "../_lib/pitch";
-import { answersOf, type Answer, type Question } from "../_lib/questions";
+import {
+  answersOf,
+  secondTone,
+  type Answer,
+  type ConsonanceAnswer,
+  type PitchAnswer,
+  type Question,
+  type StepAnswer,
+} from "../_lib/questions";
+import { IntervalSteps } from "./interval-steps";
 
 type Phase = "setup" | "play" | "result";
 
@@ -57,25 +76,64 @@ const POINTS_FIRST_TRY = 10;
 const POINTS_SECOND_TRY = 5;
 const TONE_SEC = 0.75;
 const TONE_GAP_SEC = 0.15;
+const CHORD_SEC = 1.4;
 const LEAD_SEC = 0.1;
 
-const ANSWERS: Record<Answer, { label: string; icon: LucideIcon }> = {
+type WordAnswer = PitchAnswer | StepAnswer | ConsonanceAnswer;
+
+const ANSWERS: Record<WordAnswer, { label: string; icon: LucideIcon }> = {
   higher: { label: "Höher", icon: ArrowUp },
   lower: { label: "Tiefer", icon: ArrowDown },
   same: { label: "Gleich", icon: Equal },
   step: { label: "Schritt", icon: Footprints },
   leap: { label: "Sprung", icon: Rabbit },
+  consonant: { label: "Passt", icon: Handshake },
+  dissonant: { label: "Reibt", icon: Zap },
 };
 
-const SOLUTIONS: Record<Answer, string> = {
+const SOLUTIONS: Record<WordAnswer, string> = {
   higher: "Der zweite Ton war höher.",
   lower: "Der zweite Ton war tiefer.",
   same: "Beide Töne waren gleich.",
   step: "Das war ein Schritt zum Nachbarton.",
   leap: "Das war ein Sprung.",
+  consonant: "Die zwei Töne passen gut zusammen.",
+  dissonant: "Die zwei Töne reiben sich.",
 };
 
+function usesPlainNames({ exercise }: Question): boolean {
+  return (
+    exercise.kind === "interval" &&
+    !exercise.intervals.some((id) => id.startsWith("kleine-"))
+  );
+}
+
+function answerLabel(answer: Answer, plain: boolean): string {
+  return isIntervalId(answer)
+    ? intervalLabel(answer, plain)
+    : ANSWERS[answer].label;
+}
+
+function solutionText(question: Question): string {
+  const { exercise, answer } = question;
+  if (!isIntervalId(answer)) return SOLUTIONS[answer];
+  const { article } = INTERVALS[answer];
+  const label = intervalLabel(answer, usesPlainNames(question));
+  const words = label.replace(/^(Kleine|Große) /, (w) => w.toLowerCase());
+  const name = `Das war ${article} ${words}.`;
+  const tune =
+    exercise.kind === "interval" ? tuneFor(answer, exercise.mode) : null;
+  return tune ? `${name} Merklied: ${tune}.` : name;
+}
+
+function modeOf({ exercise }: Question): IntervalMode {
+  if (exercise.kind === "consonance") return "harmonic";
+  return exercise.kind === "interval" ? exercise.mode : "up";
+}
+
 function questionText({ exercise }: Question): string {
+  if (exercise.kind === "consonance") return "Passt es oder reibt es?";
+  if (exercise.kind === "interval") return "Welches Intervall?";
   if (exercise.kind === "step") return "Schritt oder Sprung?";
   return exercise.withSame
     ? "Höher, tiefer oder gleich?"
@@ -83,6 +141,26 @@ function questionText({ exercise }: Question): string {
 }
 
 function tutorialsFor({ exercise }: EarStage): TutorialId[] {
+  if (exercise.kind === "consonance") {
+    return ["gehoer-zusammen", "gehoer-passt"];
+  }
+  if (exercise.kind === "interval") {
+    const intervals = exercise.intervals.map(
+      (id) => `intervall-${id}` as const,
+    );
+    const sizes: TutorialId[] = exercise.intervals.some((id) =>
+      id.startsWith("kleine-"),
+    )
+      ? ["gehoer-klein-gross"]
+      : [];
+    const mode: TutorialId[] =
+      exercise.mode === "down"
+        ? ["gehoer-abwaerts"]
+        : exercise.mode === "harmonic"
+          ? ["gehoer-zusammen"]
+          : [];
+    return [...mode, ...sizes, ...intervals];
+  }
   if (exercise.kind === "step") return ["gehoer-schritt"];
   return exercise.withSame
     ? ["gehoer-start", "gehoer-gleich"]
@@ -92,7 +170,7 @@ function tutorialsFor({ exercise }: EarStage): TutorialId[] {
 /** Spielt die zwei Töne und meldet, welcher gerade klingt. */
 function useTonePair() {
   const [audio] = useState(() => new RhythmAudio());
-  const [sounding, setSounding] = useState<number | null>(null);
+  const [sounding, setSounding] = useState<readonly number[]>([]);
   const timers = useRef<number[]>([]);
   /** Zählt jeden Start und Stopp; ein überholter Start darf nicht mehr klingen. */
   const turn = useRef(0);
@@ -102,23 +180,25 @@ function useTonePair() {
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
     audio.cancelScheduled();
-    setSounding(null);
+    setSounding([]);
   }, [audio]);
 
   const play = useCallback(
-    async ({ first, second }: Question) => {
+    async (first: number, second: number, mode: IntervalMode) => {
       stop();
       const current = turn.current;
       await audio.ensure();
       if (current !== turn.current) return;
       const start = audio.now() + LEAD_SEC;
+      const together = mode === "harmonic";
+      const length = together ? CHORD_SEC : TONE_SEC;
       [first, second].forEach((midi, i) => {
-        const offset = i * (TONE_SEC + TONE_GAP_SEC);
-        audio.scheduleNote(start + offset, TONE_SEC, midiToHz(midi));
+        const offset = together ? 0 : i * (TONE_SEC + TONE_GAP_SEC);
+        audio.scheduleNote(start + offset, length, midiToHz(midi));
         const at = (LEAD_SEC + offset) * 1000;
         timers.current.push(
-          window.setTimeout(() => setSounding(i), at),
-          window.setTimeout(() => setSounding(null), at + TONE_SEC * 900),
+          window.setTimeout(() => setSounding(together ? [0, 1] : [i]), at),
+          window.setTimeout(() => setSounding([]), at + length * 900),
         );
       });
     },
@@ -188,10 +268,16 @@ export function EarGame() {
       ? "oops"
       : "listen";
 
+  const playQuestion = (next: Question) =>
+    void play(next.first, next.second, modeOf(next));
+
+  /** Nach der Auflösung klingt jede Antwort vom selben Anfangston aus. */
+  const comparable = revealed && question?.exercise.kind === "interval";
+
   const beginQuestion = (next: Question) => {
     setWrongPicks([]);
     setSolved(false);
-    void play(next);
+    playQuestion(next);
   };
 
   const startRun = (id: string) => {
@@ -211,7 +297,14 @@ export function EarGame() {
   };
 
   const pick = (answer: Answer) => {
-    if (!question || revealed || hearts === 0) return;
+    if (!question || hearts === 0) return;
+    if (comparable && isIntervalId(answer)) {
+      const mode = modeOf(question);
+      const second = secondTone(question.first, answer, mode);
+      void play(question.first, second, mode);
+      return;
+    }
+    if (revealed) return;
     if (wrongPicks.includes(answer)) return;
     if (answer !== question.answer) {
       setWrongPicks((picks) => [...picks, answer]);
@@ -282,7 +375,7 @@ export function EarGame() {
           head={
             <GameHead
               title="Gehörtraining"
-              text="Du hörst zwei Töne und sagst, was passiert ist. Den Ton kannst du so oft hören, wie du magst."
+              text="Du hörst zwei Töne und sagst, was passiert ist. Du kannst sie so oft hören, wie du magst."
               weltTitle="Ohren auf!"
               aside={<SoundToggle rewards={false} />}
             />
@@ -337,46 +430,68 @@ export function EarGame() {
             />
           </div>
 
-          <div className="flex justify-center gap-6 py-2" aria-hidden>
-            {/* `!`: Die Spielwelt rundet orangefarbene und umrandete Flächen sonst eckig. */}
-            {[0, 1].map((i) => (
-              <span
-                key={i}
-                className={cn(
-                  "condensed flex h-20 w-20 items-center justify-center rounded-full! border-[3px] text-3xl font-extrabold transition-transform",
-                  sounding === i
-                    ? "border-primary bg-primary text-ink scale-110"
-                    : "border-rule text-dark dark:border-night-rule dark:text-night-muted",
-                )}
-              >
-                {i + 1}
-              </span>
-            ))}
-          </div>
+          {revealed && isIntervalId(question.answer) ? (
+            <IntervalSteps
+              semitones={INTERVALS[question.answer].semitones}
+              down={modeOf(question) === "down"}
+            />
+          ) : (
+            <div className="flex justify-center gap-6 py-2" aria-hidden>
+              {/* `!`: Die Spielwelt rundet orangefarbene und umrandete Flächen sonst eckig. */}
+              {[0, 1].map((i) => (
+                <span
+                  key={i}
+                  className={cn(
+                    "condensed flex h-20 w-20 items-center justify-center rounded-full! border-[3px] text-3xl font-extrabold transition-transform",
+                    sounding.includes(i)
+                      ? "border-primary bg-primary text-ink scale-110"
+                      : "border-rule text-dark dark:border-night-rule dark:text-night-muted",
+                  )}
+                >
+                  {i + 1}
+                </span>
+              ))}
+            </div>
+          )}
 
-          <div className="flex gap-3" role="group" aria-label="Antworten">
+          <div
+            className={cn(
+              "gap-3",
+              options.length === 4 ? "grid grid-cols-2" : "flex",
+            )}
+            role="group"
+            aria-label="Antworten"
+          >
             {options.map((answer) => {
-              const { label, icon: Icon } = ANSWERS[answer];
+              const label = answerLabel(answer, usesPlainNames(question));
               const isWrong = wrongPicks.includes(answer);
               const isRight = revealed && answer === question.answer;
+              const Icon = isIntervalId(answer)
+                ? comparable
+                  ? Volume2
+                  : null
+                : ANSWERS[answer].icon;
               const Mark = isRight ? Check : isWrong ? X : Icon;
+              const inactive = !comparable && (revealed || isWrong);
               return (
                 <button
                   key={`${index}-${answer}`}
                   type="button"
-                  aria-disabled={revealed || isWrong}
+                  aria-disabled={inactive}
                   aria-label={`${label}${
                     isRight ? ", richtig" : isWrong ? ", falsch" : ""
-                  }`}
+                  }${comparable ? ", anhören" : ""}`}
                   onClick={() => pick(answer)}
                   className={cn(
-                    "spiel-tile flex min-h-28 min-w-0 flex-1 flex-col items-center justify-center gap-2 px-2 py-4 text-lg font-extrabold focus-visible:outline-3 focus-visible:outline-offset-3",
+                    "spiel-tile flex min-h-28 min-w-0 flex-1 flex-col items-center justify-center gap-2 px-2 py-4 text-center text-lg leading-tight font-extrabold focus-visible:outline-3 focus-visible:outline-offset-3",
                     isRight && "on-orange bg-primary text-ink spiel-stamp",
                     isWrong && "text-paper spiel-shake bg-red-700",
-                    (revealed || isWrong) && "cursor-default",
+                    inactive && "cursor-default",
                   )}
                 >
-                  <Mark className="h-9 w-9 stroke-[2.5]" aria-hidden />
+                  {Mark && (
+                    <Mark className="h-9 w-9 stroke-[2.5]" aria-hidden />
+                  )}
                   {label}
                 </button>
               );
@@ -389,16 +504,14 @@ export function EarGame() {
                 <LessonFeedback
                   tone="right"
                   title="Richtig!"
-                  text={SOLUTIONS[question.answer]}
+                  text={solutionText(question)}
                 />
               ) : wrongPicks.length > 0 ? (
                 <LessonFeedback
                   tone="wrong"
                   title="Das war es nicht"
                   text={
-                    revealed
-                      ? SOLUTIONS[question.answer]
-                      : "Hör noch einmal hin."
+                    revealed ? solutionText(question) : "Hör noch einmal hin."
                   }
                 />
               ) : null}
@@ -408,7 +521,7 @@ export function EarGame() {
                 size="lg"
                 variant={revealed ? "outline" : "primary"}
                 className={cn("w-full", !revealed && "spiel-action")}
-                onClick={() => void play(question)}
+                onClick={() => playQuestion(question)}
               >
                 Nochmal hören
               </Button>
