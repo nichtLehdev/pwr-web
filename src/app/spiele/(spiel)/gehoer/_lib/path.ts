@@ -48,6 +48,66 @@ export const EAR_PATH = createLearningPath<EarStage>([
     ],
   },
   {
+    title: "Prime, Sekunde, Terz",
+    stages: [
+      between("up", "prime-sekunde", "Die Sekunde", "Gleich oder Nachbarton?", [
+        "prime",
+        "grosse-sekunde",
+      ]),
+      between("up", "sekunde-terz", "Die Terz", "Sekunde oder Terz?", [
+        "grosse-sekunde",
+        "grosse-terz",
+      ]),
+      between("up", "bis-terz", "Alle drei", "Prime, Sekunde oder Terz?", [
+        "prime",
+        "grosse-sekunde",
+        "grosse-terz",
+      ]),
+    ],
+  },
+  {
+    title: "Quarte und Quinte",
+    stages: [
+      between("up", "terz-quarte", "Die Quarte", "Terz oder Quarte?", [
+        "grosse-terz",
+        "quarte",
+      ]),
+      between("up", "quarte-quinte", "Die Quinte", "Quarte oder Quinte?", [
+        "quarte",
+        "quinte",
+      ]),
+      between("up", "bis-quinte", "Bis zur Quinte", "Vier zur Auswahl", [
+        "grosse-sekunde",
+        "grosse-terz",
+        "quarte",
+        "quinte",
+      ]),
+    ],
+  },
+  {
+    title: "Bis zur Oktave",
+    stages: [
+      between("up", "quinte-sexte", "Die Sexte", "Quinte oder Sexte?", [
+        "quinte",
+        "grosse-sexte",
+      ]),
+      between("up", "sexte-septime", "Die Septime", "Sexte oder Septime?", [
+        "grosse-sexte",
+        "grosse-septime",
+      ]),
+      between("up", "septime-oktave", "Die Oktave", "Septime oder Oktave?", [
+        "grosse-septime",
+        "oktave",
+      ]),
+      between("up", "weite", "Alles Weite", "Vier zur Auswahl", [
+        "quinte",
+        "grosse-sexte",
+        "grosse-septime",
+        "oktave",
+      ]),
+    ],
+  },
+  {
     title: "Schritt oder Sprung",
     stages: [
       {
@@ -71,74 +131,21 @@ export const EAR_PATH = createLearningPath<EarStage>([
     ],
   },
   {
-    title: "Prime, Quinte, Oktave",
-    stages: [
-      between("up", "prime-quinte", "Die Quinte", "Gleich oder Quinte?", [
-        "prime",
-        "quinte",
-      ]),
-      between("up", "quinte-oktave", "Die Oktave", "Quinte oder Oktave?", [
-        "quinte",
-        "oktave",
-      ]),
-      between("up", "reine", "Alle drei", "Prime, Quinte oder Oktave?", [
-        "prime",
-        "quinte",
-        "oktave",
-      ]),
-    ],
-  },
-  {
-    title: "Terzen und Quarte",
-    stages: [
-      between("up", "terzen", "Die Terzen", "Klein oder groß?", [
-        "kleine-terz",
-        "grosse-terz",
-      ]),
-      between("up", "quarte", "Die Quarte", "Terz oder Quarte?", [
-        "grosse-terz",
-        "quarte",
-      ]),
-      between("up", "terz-quarte", "Terz und Quarte", "Drei zur Auswahl", [
-        "kleine-terz",
-        "grosse-terz",
-        "quarte",
-      ]),
-      between("up", "bis-quinte", "Bis zur Quinte", "Vier zur Auswahl", [
-        "kleine-terz",
-        "grosse-terz",
-        "quarte",
-        "quinte",
-      ]),
-    ],
-  },
-  {
-    title: "Sekunden",
+    title: "Klein oder groß",
     stages: [
       between("up", "sekunden", "Die Sekunden", "Klein oder groß?", [
         "kleine-sekunde",
         "grosse-sekunde",
       ]),
-      between("up", "sekunde-terz", "Sekunde oder Terz", "Nah beieinander", [
-        "grosse-sekunde",
-        "kleine-terz",
-      ]),
-      between("up", "eng", "Alles Enge", "Sekunden und Terzen", [
-        "kleine-sekunde",
-        "grosse-sekunde",
+      between("up", "terzen", "Die Terzen", "Klein oder groß?", [
         "kleine-terz",
         "grosse-terz",
       ]),
-    ],
-  },
-  {
-    title: "Große Abstände",
-    stages: [
       between("up", "sexten", "Die Sexten", "Klein oder groß?", [
         "kleine-sexte",
         "grosse-sexte",
       ]),
-      between("up", "septimen", "Die Septimen", "Kurz vor der Oktave", [
+      between("up", "septimen", "Die Septimen", "Klein oder groß?", [
         "kleine-septime",
         "grosse-septime",
       ]),
@@ -146,12 +153,6 @@ export const EAR_PATH = createLearningPath<EarStage>([
         "quarte",
         "tritonus",
         "quinte",
-      ]),
-      between("up", "weite", "Alles Weite", "Vier zur Auswahl", [
-        "quinte",
-        "grosse-sexte",
-        "kleine-septime",
-        "oktave",
       ]),
     ],
   },
@@ -162,43 +163,49 @@ export const EAR_PATH = createLearningPath<EarStage>([
         "quinte",
         "oktave",
       ]),
-      between("down", "ab-terzen", "Terzen und Quarte", "Abwärts gehört", [
-        "kleine-terz",
+      between("down", "ab-terzen", "Bis zur Quarte", "Abwärts gehört", [
+        "grosse-sekunde",
         "grosse-terz",
         "quarte",
       ]),
-      between("down", "ab-sekunden", "Sekunden", "Nah nach unten", [
-        "kleine-sekunde",
-        "grosse-sekunde",
-        "kleine-terz",
-      ]),
-      between("down", "ab-gemischt", "Gemischt", "Vier zur Auswahl", [
+      between("down", "ab-gemischt", "Bis zur Quinte", "Vier zur Auswahl", [
         "grosse-sekunde",
         "grosse-terz",
         "quarte",
         "quinte",
+      ]),
+      between("down", "ab-klein-gross", "Klein oder groß", "Abwärts gehört", [
+        "kleine-terz",
+        "grosse-terz",
       ]),
     ],
   },
   {
     title: "Zusammenklang",
     stages: [
+      {
+        id: "passt-reibt",
+        title: "Passt oder reibt?",
+        hint: "Beide zugleich",
+        exercise: { kind: "consonance" },
+      },
       between("harmonic", "zu-rein", "Rein oder reibend", "Beide zugleich", [
         "grosse-sekunde",
         "quinte",
         "oktave",
       ]),
-      between("harmonic", "zu-terzen", "Mit Terzen", "Beide zugleich", [
+      between("harmonic", "zu-terzen", "Mit Terz", "Beide zugleich", [
         "grosse-sekunde",
         "grosse-terz",
         "quinte",
       ]),
-      between("harmonic", "zu-gemischt", "Gemischt", "Vier zur Auswahl", [
-        "kleine-terz",
-        "grosse-terz",
-        "quarte",
-        "quinte",
-      ]),
+      between(
+        "harmonic",
+        "zu-gemischt",
+        "Klein oder groß",
+        "Vier zur Auswahl",
+        ["kleine-terz", "grosse-terz", "quarte", "quinte"],
+      ),
     ],
   },
 ]);

@@ -1,4 +1,5 @@
 import {
+  intervalLabel,
   INTERVALS,
   isIntervalId,
   tuneFor,
@@ -82,7 +83,7 @@ const INTERVAL_TUTORIALS = Object.fromEntries(
       `intervall-${id}`,
       [
         {
-          title: INTERVALS[id].label,
+          title: intervalLabel(id, true),
           text: intervalText(id),
           mood: "listen",
           demo: "interval",
@@ -331,6 +332,23 @@ export const TUTORIALS = {
     },
   ],
   ...INTERVAL_TUTORIALS,
+  "gehoer-passt": [
+    {
+      title: "Passt oder reibt?",
+      text: "Manche Töne klingen zusammen ruhig, sie passen. Andere flirren und wollen weiter, sie reiben sich.",
+      mood: "listen",
+      demo: "two-tones",
+    },
+  ],
+  "gehoer-klein-gross": [
+    {
+      title: "Klein oder groß",
+      text: "Sekunde, Terz, Sexte und Septime gibt es in zwei Größen. Bisher hast du die große gehört, die kleine ist einen Halbton enger.",
+      mood: "listen",
+      demo: "interval",
+      semitones: 3,
+    },
+  ],
   "gehoer-abwaerts": [
     {
       title: "Jetzt geht es runter",

@@ -71,6 +71,12 @@ export const INTERVALS = {
 export type IntervalId = keyof typeof INTERVALS;
 export type IntervalMode = "up" | "down" | "harmonic";
 
+/** Solange nur die großen drankommen, heißen sie schlicht „Terz“ usw. */
+export function intervalLabel(id: IntervalId, plain = false): string {
+  const { label } = INTERVALS[id];
+  return plain ? label.replace(/^Große /, "") : label;
+}
+
 export function isIntervalId(value: string): value is IntervalId {
   return Object.hasOwn(INTERVALS, value);
 }

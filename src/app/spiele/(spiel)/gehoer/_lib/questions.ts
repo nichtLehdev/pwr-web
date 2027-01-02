@@ -4,11 +4,12 @@ import {
   type IntervalId,
   type IntervalMode,
 } from "./intervals";
-import { HIGHEST_MIDI, LOWEST_MIDI } from "./pitch";
+import { HIGHEST_MIDI, HIGHEST_NAMING_MIDI, LOWEST_MIDI } from "./pitch";
 
 export type PitchAnswer = "higher" | "lower" | "same";
 export type StepAnswer = "step" | "leap";
-export type Answer = PitchAnswer | StepAnswer | IntervalId;
+export type ConsonanceAnswer = "consonant" | "dissonant";
+export type Answer = PitchAnswer | StepAnswer | ConsonanceAnswer | IntervalId;
 
 /** Abstand in Halbtönen, beide Grenzen eingeschlossen. */
 export type Range = readonly [min: number, max: number];
@@ -25,10 +26,17 @@ export type Exercise =
       kind: "interval";
       intervals: readonly IntervalId[];
       mode: IntervalMode;
-    };
+    }
+  | { kind: "consonance" };
 
 /** Ein Ganzton ist noch ein Schritt, ab der kleinen Terz ist es ein Sprung. */
 export const STEP_RANGE: Range = [1, 2];
+
+/** Die Quarte fehlt: Ob sie passt, ist auch unter Musikern strittig. */
+export const CONSONANCES: Record<ConsonanceAnswer, readonly number[]> = {
+  consonant: [3, 4, 7, 8, 9, 12],
+  dissonant: [1, 2, 6, 10, 11],
+};
 
 export type Question = {
   exercise: Exercise;
@@ -39,6 +47,7 @@ export type Question = {
 
 export function answersOf(exercise: Exercise): readonly Answer[] {
   if (exercise.kind === "step") return ["step", "leap"];
+  if (exercise.kind === "consonance") return ["consonant", "dissonant"];
   if (exercise.kind === "interval") return exercise.intervals;
   return exercise.withSame ? ["higher", "lower", "same"] : ["higher", "lower"];
 }
@@ -63,7 +72,7 @@ export function shuffled<T>(items: readonly T[], rng: Rng): T[] {
 }
 
 function interval(
-  exercise: Exclude<Exercise, { kind: "interval" }>,
+  exercise: Extract<Exercise, { kind: "pitch" | "step" }>,
   answer: Answer,
   rng: Rng,
 ): number {
@@ -89,6 +98,10 @@ export function secondTone(
 
 /** Abstand zum zweiten Ton und der Raum, den alle Antworten zum Vergleichen brauchen. */
 function layout(exercise: Exercise, answer: Answer, rng: Rng) {
+  if (exercise.kind === "consonance") {
+    const delta = pick(CONSONANCES[answer as ConsonanceAnswer], rng);
+    return { delta, below: 0, above: delta };
+  }
   if (exercise.kind !== "interval") {
     const delta = interval(exercise, answer, rng);
     return { delta, below: Math.max(0, -delta), above: Math.max(0, delta) };
@@ -113,7 +126,9 @@ export function createQuestion(
 ): Question {
   const { delta, below, above } = layout(exercise, answer, rng);
   const min = LOWEST_MIDI + below;
-  const max = HIGHEST_MIDI - above;
+  const highest =
+    exercise.kind === "pitch" ? HIGHEST_MIDI : HIGHEST_NAMING_MIDI;
+  const max = highest - above;
   let first = intBetween(min, max, rng);
   // Derselbe Anfangston zweimal hintereinander klingt wie eine Wiederholung.
   if (first === previous?.first) first = first < max ? first + 1 : min;

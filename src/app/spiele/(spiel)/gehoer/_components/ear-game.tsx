@@ -8,9 +8,11 @@ import {
   Check,
   Equal,
   Footprints,
+  Handshake,
   Rabbit,
   Volume2,
   X,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -49,6 +51,7 @@ import {
   type EarStage,
 } from "../_lib/path";
 import {
+  intervalLabel,
   INTERVALS,
   isIntervalId,
   tuneFor,
@@ -59,6 +62,7 @@ import {
   answersOf,
   secondTone,
   type Answer,
+  type ConsonanceAnswer,
   type PitchAnswer,
   type Question,
   type StepAnswer,
@@ -75,32 +79,46 @@ const TONE_GAP_SEC = 0.15;
 const CHORD_SEC = 1.4;
 const LEAD_SEC = 0.1;
 
-const ANSWERS: Record<
-  PitchAnswer | StepAnswer,
-  { label: string; icon: LucideIcon }
-> = {
+type WordAnswer = PitchAnswer | StepAnswer | ConsonanceAnswer;
+
+const ANSWERS: Record<WordAnswer, { label: string; icon: LucideIcon }> = {
   higher: { label: "Höher", icon: ArrowUp },
   lower: { label: "Tiefer", icon: ArrowDown },
   same: { label: "Gleich", icon: Equal },
   step: { label: "Schritt", icon: Footprints },
   leap: { label: "Sprung", icon: Rabbit },
+  consonant: { label: "Passt", icon: Handshake },
+  dissonant: { label: "Reibt", icon: Zap },
 };
 
-const SOLUTIONS: Record<PitchAnswer | StepAnswer, string> = {
+const SOLUTIONS: Record<WordAnswer, string> = {
   higher: "Der zweite Ton war höher.",
   lower: "Der zweite Ton war tiefer.",
   same: "Beide Töne waren gleich.",
   step: "Das war ein Schritt zum Nachbarton.",
   leap: "Das war ein Sprung.",
+  consonant: "Die zwei Töne passen gut zusammen.",
+  dissonant: "Die zwei Töne reiben sich.",
 };
 
-function answerLabel(answer: Answer): string {
-  return isIntervalId(answer) ? INTERVALS[answer].label : ANSWERS[answer].label;
+function usesPlainNames({ exercise }: Question): boolean {
+  return (
+    exercise.kind === "interval" &&
+    !exercise.intervals.some((id) => id.startsWith("kleine-"))
+  );
 }
 
-function solutionText({ exercise, answer }: Question): string {
+function answerLabel(answer: Answer, plain: boolean): string {
+  return isIntervalId(answer)
+    ? intervalLabel(answer, plain)
+    : ANSWERS[answer].label;
+}
+
+function solutionText(question: Question): string {
+  const { exercise, answer } = question;
   if (!isIntervalId(answer)) return SOLUTIONS[answer];
-  const { article, label } = INTERVALS[answer];
+  const { article } = INTERVALS[answer];
+  const label = intervalLabel(answer, usesPlainNames(question));
   const words = label.replace(/^(Kleine|Große) /, (w) => w.toLowerCase());
   const name = `Das war ${article} ${words}.`;
   const tune =
@@ -109,10 +127,12 @@ function solutionText({ exercise, answer }: Question): string {
 }
 
 function modeOf({ exercise }: Question): IntervalMode {
+  if (exercise.kind === "consonance") return "harmonic";
   return exercise.kind === "interval" ? exercise.mode : "up";
 }
 
 function questionText({ exercise }: Question): string {
+  if (exercise.kind === "consonance") return "Passt es oder reibt es?";
   if (exercise.kind === "interval") return "Welches Intervall?";
   if (exercise.kind === "step") return "Schritt oder Sprung?";
   return exercise.withSame
@@ -121,13 +141,25 @@ function questionText({ exercise }: Question): string {
 }
 
 function tutorialsFor({ exercise }: EarStage): TutorialId[] {
+  if (exercise.kind === "consonance") {
+    return ["gehoer-zusammen", "gehoer-passt"];
+  }
   if (exercise.kind === "interval") {
     const intervals = exercise.intervals.map(
       (id) => `intervall-${id}` as const,
     );
-    if (exercise.mode === "down") return ["gehoer-abwaerts", ...intervals];
-    if (exercise.mode === "harmonic") return ["gehoer-zusammen", ...intervals];
-    return intervals;
+    const sizes: TutorialId[] = exercise.intervals.some((id) =>
+      id.startsWith("kleine-"),
+    )
+      ? ["gehoer-klein-gross"]
+      : [];
+    const mode: TutorialId[] =
+      exercise.mode === "down"
+        ? ["gehoer-abwaerts"]
+        : exercise.mode === "harmonic"
+          ? ["gehoer-zusammen"]
+          : [];
+    return [...mode, ...sizes, ...intervals];
   }
   if (exercise.kind === "step") return ["gehoer-schritt"];
   return exercise.withSame
@@ -431,7 +463,7 @@ export function EarGame() {
             aria-label="Antworten"
           >
             {options.map((answer) => {
-              const label = answerLabel(answer);
+              const label = answerLabel(answer, usesPlainNames(question));
               const isWrong = wrongPicks.includes(answer);
               const isRight = revealed && answer === question.answer;
               const Icon = isIntervalId(answer)
