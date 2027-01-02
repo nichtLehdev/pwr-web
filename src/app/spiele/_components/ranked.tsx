@@ -9,6 +9,7 @@ import { GAME_FOCUS_RING } from "../_lib/focus-ring";
 import { ResultField } from "./game-kit";
 import { GameDock } from "./game-shell-context";
 import { PlayerName, usePlayerCard } from "./player-card";
+import { ProfileHint } from "./profile-hint";
 import { useProfiles } from "./profiles";
 
 type Game = "noten-lesen" | "griffe" | "rhythmus" | "choraele";
@@ -108,6 +109,7 @@ export function RankedSummary({
             ? `${outcome.isBest ? "Neuer Bestwert" : `Dein Bestwert: ${outcome.best}`}${rank ? `, Platz ${rank}` : ""}.`
             : outcome.reason}
       </p>
+      <ProfileHint />
       {board.data && board.data.entries.length > 0 && (
         <BoardList entries={board.data.entries.slice(0, 5)} unit={unit} />
       )}
@@ -172,6 +174,7 @@ export function RankedResult({
           {outcome.reason}
         </p>
       ) : null}
+      <ProfileHint />
       {board.data && board.data.entries.length > 0 && (
         <BoardList entries={board.data.entries.slice(0, 10)} />
       )}
@@ -274,11 +277,7 @@ export function LeaderboardView({
           {board.data.myRank ? `, Platz ${board.data.myRank}` : ""}.
         </p>
       )}
-      {!active && (
-        <p className="text-dark dark:text-night-muted text-center text-sm">
-          Mit Anmeldung und Profil kommst du selbst in die Liste.
-        </p>
-      )}
+      <ProfileHint />
       {active?.inRankings === false && (
         <p className="text-dark dark:text-night-muted text-center text-sm">
           Dein Profil erscheint nicht in Bestenlisten.
@@ -314,7 +313,7 @@ export function LeaderboardView({
 export const RANKED_MUTATION = { networkMode: "always" } as const;
 
 export const UNRANKED_NO_PROFILE =
-  "Ohne Profil zählt dieser Lauf nicht für die Bestenliste.";
+  "Ohne Spielprofil zählt dieser Lauf nicht für die Bestenliste.";
 export const UNRANKED_OFFLINE =
   "Offline: Dieser Lauf zählt nicht für die Bestenliste.";
 export const UNRANKED_PAUSED =

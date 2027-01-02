@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowUp, Check, Target, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 import { MIN_GROUP_FOR_MOVEMENT, MOVE_COUNT, tierName } from "../_lib/leagues";
+import { ProfileHint } from "./profile-hint";
 import { PlayerName, usePlayerCard } from "./player-card";
 import { useProfiles } from "./profiles";
 
@@ -79,31 +80,7 @@ export function LeagueCard() {
 
   if (status === "loading") return null;
   if (status === "anon" || status === "skipped" || !active) {
-    return (
-      <section
-        aria-label="Wochenliga"
-        className="border-rule dark:border-night-rule mb-8 flex items-center gap-4 border-b pb-5"
-      >
-        <Trophy
-          className="text-primary-ink dark:text-primary h-8 w-8 shrink-0"
-          aria-hidden
-        />
-        <p className="text-ink dark:text-night-text min-w-0 flex-1">
-          <strong>Wochenligen:</strong>{" "}
-          {status === "anon"
-            ? "Mit Anmeldung und Profil spielst du jede Woche gegen andere."
-            : "Wähl ein Profil, dann spielst du jede Woche gegen andere."}
-        </p>
-        <Link
-          href={
-            status === "anon" ? "/login?callbackUrl=/spiele" : "/spiele/profile"
-          }
-          className="text-primary-ink dark:text-primary min-h-11 shrink-0 py-3 font-bold"
-        >
-          {status === "anon" ? "Anmelden" : "Profil wählen"}
-        </Link>
-      </section>
-    );
+    return <ProfileHint className="mb-8" />;
   }
   if (active.inRankings === false) {
     return (
@@ -186,23 +163,7 @@ export function LeagueTable() {
   const { active, standing, loading } = useStanding();
   const card = usePlayerCard("league");
   if (!active) {
-    return (
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-3 pt-8 text-center">
-        <Trophy
-          className="text-primary-ink dark:text-primary h-10 w-10"
-          aria-hidden
-        />
-        <p className="text-ink dark:text-night-text text-xl font-extrabold">
-          Ligen gibt es mit Anmeldung und Profil
-        </p>
-        <Link
-          href="/spiele/profile"
-          className="text-primary-ink dark:text-primary min-h-11 py-3 font-bold"
-        >
-          Zu den Profilen
-        </Link>
-      </div>
-    );
+    return <ProfileHint className="mx-auto mt-8 max-w-xl" />;
   }
   if (active.inRankings === false) {
     return (

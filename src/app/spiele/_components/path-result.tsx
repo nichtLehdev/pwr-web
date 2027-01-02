@@ -6,6 +6,7 @@ import { CHALLENGE_PASS_PERCENT } from "../_lib/learning-path";
 import { GameResult } from "./game-kit";
 import { GameDock } from "./game-shell-context";
 import { scrollGameToTop } from "./path-screen";
+import { ProfileHint } from "./profile-hint";
 
 /** Ende einer Stufe oder Challenge: entweder nochmal oder zurück zum Pfad. */
 export function PathResult({
@@ -62,6 +63,7 @@ export function PathResult({
       >
         {children}
       </GameResult>
+      <ProfileHint />
       <GameDock>
         <div className="flex gap-2">
           <Button
