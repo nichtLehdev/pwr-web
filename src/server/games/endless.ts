@@ -12,7 +12,10 @@ import {
   type EndlessAnswer,
 } from "@/app/spiele/_lib/endless-rules";
 import { buildGriffeRun } from "@/app/spiele/(spiel)/griffe/_lib/path-stages";
-import { isAnswerCorrectAdvancedAll } from "@/app/spiele/(spiel)/griffe/_lib/fingering-lookup";
+import {
+  judgeFingering,
+  type FingeringVerdict,
+} from "@/app/spiele/(spiel)/griffe/_lib/fingering-lookup";
 import {
   GRIFFE_INSTRUMENTS,
   type GriffeInstrumentId,
@@ -77,27 +80,27 @@ function noteTimeFor(game: QuestionGame): number {
 }
 
 /** Griffe schicken ihre Ventile oder Zugposition als JSON-Liste. */
-function isRight(
+function judge(
   game: QuestionGame,
   variant: string,
   pitch: WrittenPitch,
   answer: EndlessAnswer,
-): boolean {
-  if (!answerInTime(answer, noteTimeFor(game))) return false;
-  if (game === "noten-lesen") return labelsMatchAnswer(answer.label!, pitch);
+): FingeringVerdict {
+  if (!answerInTime(answer, noteTimeFor(game))) return "wrong";
+  if (game === "noten-lesen") {
+    return labelsMatchAnswer(answer.label!, pitch) ? "regular" : "wrong";
+  }
   try {
     const fingering: unknown = JSON.parse(answer.label!);
     if (
       !Array.isArray(fingering) ||
       !fingering.every((f) => typeof f === "string")
     ) {
-      return false;
+      return "wrong";
     }
-    return isAnswerCorrectAdvancedAll(variant as GriffeInstrumentId, pitch, [
-      fingering as string[],
-    ]);
+    return judgeFingering(variant as GriffeInstrumentId, pitch, fingering);
   } catch {
-    return false;
+    return "wrong";
   }
 }
 
@@ -193,9 +196,10 @@ export async function reportEndless(
   for (const [offset, answer] of answers.entries()) {
     if (hearts <= 0) break;
     const pitch = state.issued[fromIndex + offset]!;
-    const right = isRight(game, run.variant, pitch, answer);
-    if (right) score++;
-    else hearts--;
+    const verdict = judge(game, run.variant, pitch, answer);
+    // Hilfsgriff als Endantwort (ältere App-Version): kein Punkt, kein Herz.
+    if (verdict === "regular") score++;
+    else if (verdict === "wrong") hearts--;
     accepted.push(answer);
   }
   const allAnswers = [...state.answers, ...accepted];

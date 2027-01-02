@@ -8,8 +8,7 @@ export type GriffeInstrumentId =
 export type GriffeDifficultyId = "beginner" | "intermediate" | "advanced";
 
 /**
- * Feste Stufen oder „Eigenes Set“. Die Grifftabellen kennen nur die festen Stufen —
- * Custom bewertet wie Fortgeschritten (alle Varianten).
+ * Feste Stufen oder „Eigenes Set“. Bewertet wird überall gleich.
  */
 export type GriffeDifficultyChoice = GriffeDifficultyId | "custom";
 
@@ -81,15 +80,15 @@ export const GRIFFE_DIFFICULTY_LABELS: Record<
 > = {
   beginner: {
     title: "Anfänger",
-    hint: "Die ersten Töne rund um B-Dur, nur Standardgriffe",
+    hint: "Die ersten Töne rund um B-Dur",
   },
   intermediate: {
     title: "Mittel",
-    hint: "Mehr Töne rund um B-Dur, nur Standardgriffe",
+    hint: "Mehr Töne rund um B-Dur",
   },
   advanced: {
     title: "Fortgeschritten",
-    hint: "Alle Töne mit Vorzeichen, auch Alternativgriffe zählen",
+    hint: "Alle Töne mit Vorzeichen",
   },
 };
 

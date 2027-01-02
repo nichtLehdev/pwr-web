@@ -111,7 +111,7 @@ export const GRIFFE_PATH = createLearningPath<GriffeStage>([
       {
         id: "voller-umfang",
         title: "Der volle Umfang",
-        hint: "Alles gemischt, auch Alternativgriffe zählen",
+        hint: "Alle Töne bunt gemischt",
         pool: (instrument) => chromatic(instrument, "all"),
       },
     ],
